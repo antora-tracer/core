@@ -2,6 +2,12 @@
 
 All notable changes to the Antora Requirements Traceability Extension.
 
+## [0.42.1] — 2026-12-13
+
+### Fixed
+- An incoming supersession link rendered the label **"Supersedes"** on the superseded item instead of **"Superseded by"**. The implicit same-role supersession pair (`supersedes` / `superseded_by`) lives in code, not in `relations`, but the display path resolves an incoming edge's reverse type through `getInverseType`, which walked only `relations`; it returned nothing, so the renderer fell back to the edge's own type. `getInverseType` now resolves the pair whenever a role may supersede.
+- `isRelationType("supersedes")` and `isRelationType("superseded_by")` returned `false` for the implicit pair, and `getDeclaredRelationTypes()` omitted it, so a `labels` entry keyed by either name raised a false `label-undeclared-relation` warning. All three now account for the implicit pair, matching `isRelationAllowed`.
+
 ## [0.42.0] — 2026-12-10
 
 ### Added
