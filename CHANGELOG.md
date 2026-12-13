@@ -2,6 +2,11 @@
 
 All notable changes to the Antora Requirements Traceability Extension.
 
+## [0.42.3] — 2026-12-13
+
+### Fixed
+- The `tracer:graph[]` diagram labelled every edge with its primary relation name and drew a doubly-authored edge with `dir=both`, so the relation looked bidirectional and its name did not match the item it was drawn around: a `leads_to` edge (use case → requirement) read `leads_to` on the requirement's diagram. Each edge now points away from the node it is reached through and is labelled from that node's side — the primary name from the source, the reverse name from the target (`leads_to` on the use case, `is_derived_from` on the requirement) — matching the relationship lists. A symmetric relation (`conflicts_with`) resolves to itself and is unchanged. A relationship authored from both endpoints is now single-headed and drawn dashed, keeping the provenance without implying the relation has no direction.
+
 ## [0.42.2] — 2026-12-13
 
 ### Fixed
