@@ -432,6 +432,31 @@ describe("TraceabilityGraph - Extended Queries", () => {
       expect(dot).to.include("dir=both");
       expect(dot).to.include("style=dashed");
     });
+
+    it("emits DOT-safe node names for a component-scoped item", () => {
+      // A scoped item's identity key is `component\0version\0id`; a raw NUL is
+      // not a valid DOT string character and Graphviz rejects the diagram.
+      const scoped = new TraceabilityGraph();
+      scoped.addItem({
+        ...createItem("REQ-001", "requirement", "Scoped"),
+        component: "tracer",
+        version: "1.0",
+      });
+      scoped.addItem({
+        ...createItem("REQ-002", "requirement", "Other"),
+        component: "tracer",
+        version: "1.0",
+      });
+      scoped.addRelationship(createRel("R1", "REQ-001", "REQ-002", "refines"));
+
+      const dot = scoped.toDot("REQ-001", 1);
+      expect(
+        dot,
+        "the NUL separator must not survive into the DOT source",
+      ).to.not.contain("\u0000");
+      expect(dot).to.include('"tracer:1.0:REQ-001"');
+      expect(dot).to.include('"tracer:1.0:REQ-002"');
+    });
   });
 
   describe("toVegaLite()", () => {

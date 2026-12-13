@@ -197,10 +197,10 @@ describe("component-scoped graph identity", () => {
         .map((entry) => entry.component),
     ).to.deep.equal(["bar"]);
     expect(graph.toDot("TEST-001", 1, "foo", "1")).to.include(
-      '"foo\u00001\u0000REQ-001"',
+      '"foo:1:REQ-001"',
     );
     expect(graph.toDot("TEST-001", 1, "bar", "1")).to.include(
-      '"bar\u00001\u0000REQ-001"',
+      '"bar:1:REQ-001"',
     );
   });
 
