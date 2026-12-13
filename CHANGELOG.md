@@ -2,6 +2,11 @@
 
 All notable changes to the Antora Requirements Traceability Extension.
 
+## [0.42.2] — 2026-12-13
+
+### Fixed
+- The `tracer:graph[]` diagram rendered nothing on a multi-component site. A component-scoped item's graph identity is `component\0version\0id`, and `toDot` used that string verbatim as the GraphViz DOT node name; a raw NUL is not a valid DOT string character, so Graphviz's lexer stopped at it and reported `syntax error … scanning a quoted string`, and Kroki rejected the diagram. The build emitted the Kroki image URL without rendering it, so the failure appeared only in the browser. The node name now maps the NUL separator to `:` (`tracer:main:ARC-001`); unscoped identities are unchanged. The `tracer:graph-coverage[]` (Vega-Lite) and `tracer:config-graph[]` macros are unaffected.
+
 ## [0.42.1] — 2026-12-13
 
 ### Fixed
