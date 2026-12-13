@@ -1237,20 +1237,41 @@ export class TraceabilityGraph {
     const queue: Array<{ identity: string; dist: number }> = [
       { identity: start, dist: 0 },
     ];
+    // Each edge is drawn pointing away from the node it was reached through,
+    // labelled from that node's side: the primary name when that node is the
+    // edge's source, the reverse name (`getInverseType`) when it is the target.
+    // So a `leads_to` edge reads `UC --leads_to--> REQ` on the use case's
+    // diagram and `REQ --is_derived_from--> UC` on the requirement's — the same
+    // convention the relationship lists use. A symmetric relation resolves to
+    // itself, so its label is unchanged. The edge is deduped by its canonical
+    // identity, so it is drawn once, from the nearest node's side.
     while (queue.length > 0) {
       const current = queue.shift()!;
       if (current.dist >= depth) continue;
+      const record = (
+        other: string,
+        rel: ItemRelationship,
+        reverse: boolean,
+      ) => {
+        const canonical = `${rel.fromIdentity ?? rel.fromId}|${rel.targetIdentity ?? rel.targetId}|${rel.type}`;
+        if (seenEdges.has(canonical)) return;
+        seenEdges.add(canonical);
+        const label = reverse
+          ? (this._configLoader?.getInverseType(rel.type) ?? rel.type)
+          : rel.type;
+        edges.push({
+          from: current.identity,
+          to: other,
+          label,
+          relationship: rel,
+        });
+      };
       for (const relationships of this._relationshipIndex
         .get(current.identity)
         ?.values() ?? []) {
         for (const rel of relationships) {
-          const from = rel.fromIdentity ?? rel.fromId;
           const to = rel.targetIdentity ?? rel.targetId;
-          const edgeKey = `${from}|${to}|${rel.type}`;
-          if (!seenEdges.has(edgeKey)) {
-            edges.push({ from, to, label: rel.type, relationship: rel });
-            seenEdges.add(edgeKey);
-          }
+          record(to, rel, false);
           if (!visited.has(to)) {
             visited.add(to);
             queue.push({ identity: to, dist: current.dist + 1 });
@@ -1262,12 +1283,7 @@ export class TraceabilityGraph {
         ?.values() ?? []) {
         for (const rel of relationships) {
           const from = rel.fromIdentity ?? rel.fromId;
-          const to = rel.targetIdentity ?? rel.targetId;
-          const edgeKey = `${from}|${to}|${rel.type}`;
-          if (!seenEdges.has(edgeKey)) {
-            edges.push({ from, to, label: rel.type, relationship: rel });
-            seenEdges.add(edgeKey);
-          }
+          record(from, rel, true);
           if (!visited.has(from)) {
             visited.add(from);
             queue.push({ identity: from, dist: current.dist + 1 });
@@ -1288,8 +1304,7 @@ export class TraceabilityGraph {
     // the node name stays unique, readable, and DOT-safe. An unscoped identity
     // (the bare id) is unchanged.
     const NUL = String.fromCharCode(0);
-    const dotName = (identity: string): string =>
-      identity.split(NUL).join(":");
+    const dotName = (identity: string): string => identity.split(NUL).join(":");
     for (const identity of visited) {
       const item = this._items.get(identity);
       if (!item) continue;
@@ -1301,8 +1316,11 @@ export class TraceabilityGraph {
     }
     for (const edge of edges) {
       if (!visited.has(edge.from) || !visited.has(edge.to)) continue;
+      // Single-headed: the arrow points the way the label reads. An edge
+      // authored from both endpoints is drawn dashed to show that provenance
+      // without implying the relation is bidirectional.
       const attrs = edge.relationship.bidirectional
-        ? `label="${edge.label}", dir=both, style=dashed`
+        ? `label="${edge.label}", style=dashed`
         : `label="${edge.label}"`;
       lines.push(
         `  "${dotName(edge.from)}" -> "${dotName(edge.to)}" [${attrs}];`,

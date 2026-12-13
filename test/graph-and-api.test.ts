@@ -422,15 +422,84 @@ describe("TraceabilityGraph - Extended Queries", () => {
       expect(dot).to.include('label="addresses"');
     });
 
-    it("should use dir=both for bidirectional edges", () => {
-      // Add a bidirectional relationship for REQ-001
+    it("draws a bidirectional edge single-headed and dashed", () => {
+      // A relationship authored from both endpoints is stored once with
+      // `bidirectional` set. It is drawn single-headed — the relation has a
+      // direction — with a dashed line to show the provenance.
       const bidirRel = createRel("R3", "REQ-001", "DES-001", "leads_to");
       bidirRel.bidirectional = true;
       graph.addRelationship(bidirRel);
 
       const dot = graph.toDot("REQ-001");
-      expect(dot).to.include("dir=both");
       expect(dot).to.include("style=dashed");
+      expect(
+        dot,
+        "a relation is directed; do not draw it both ways",
+      ).to.not.include("dir=both");
+    });
+
+    it("labels an edge from the side it is viewed from", () => {
+      // `leads_to` (use_case -> requirement) is the primary; from the
+      // requirement's side the same edge reads `is_derived_from`. The label
+      // follows the root, matching the relationship lists.
+      const dir = mkdtempSync(join(tmpdir(), "dot-label-"));
+      const cfg = join(dir, "config.yml");
+      writeFileSync(
+        cfg,
+        [
+          "roles: [use_case, requirement]",
+          "relations:",
+          "  use_case:",
+          "    requirement:",
+          "      leads_to:",
+          "        reverse: is_derived_from",
+        ].join("\n"),
+      );
+      const loader = new ConfigLoader();
+      loader.load(cfg);
+      rmSync(dir, { recursive: true, force: true });
+
+      const g = new TraceabilityGraph(loader);
+      g.addItem(createItem("UC-007", "use_case", "Write"));
+      g.addItem(createItem("REQ-001", "requirement", "Next ID"));
+      g.addRelationship(createRel("R1", "UC-007", "REQ-001", "leads_to"));
+
+      const fromUseCase = g.toDot("UC-007", 1);
+      expect(fromUseCase).to.include('"UC-007" -> "REQ-001"');
+      expect(fromUseCase).to.include('label="leads_to"');
+
+      const fromRequirement = g.toDot("REQ-001", 1);
+      expect(fromRequirement).to.include('"REQ-001" -> "UC-007"');
+      expect(fromRequirement).to.include('label="is_derived_from"');
+    });
+
+    it("keeps a symmetric relation label unchanged from either side", () => {
+      const dir = mkdtempSync(join(tmpdir(), "dot-sym-"));
+      const cfg = join(dir, "config.yml");
+      writeFileSync(
+        cfg,
+        [
+          "roles: [requirement]",
+          "relations:",
+          "  requirement:",
+          "    requirement:",
+          "      conflicts_with:",
+          "        reverse: conflicts_with",
+        ].join("\n"),
+      );
+      const loader = new ConfigLoader();
+      loader.load(cfg);
+      rmSync(dir, { recursive: true, force: true });
+
+      const g = new TraceabilityGraph(loader);
+      g.addItem(createItem("REQ-001", "requirement", "A"));
+      g.addItem(createItem("REQ-002", "requirement", "B"));
+      g.addRelationship(
+        createRel("R1", "REQ-001", "REQ-002", "conflicts_with"),
+      );
+
+      expect(g.toDot("REQ-001", 1)).to.include('label="conflicts_with"');
+      expect(g.toDot("REQ-002", 1)).to.include('label="conflicts_with"');
     });
 
     it("emits DOT-safe node names for a component-scoped item", () => {
