@@ -97,4 +97,40 @@ describe("implicit supersession", () => {
       .be.true;
     expect(l.isRelationType("supersedes")).to.be.true;
   });
+
+  it("resolves the inverse of the implicit supersession pair", () => {
+    const l = loader(base);
+    expect(l.getInverseType("supersedes")).to.equal("superseded_by");
+    expect(l.getInverseType("superseded_by")).to.equal("supersedes");
+  });
+
+  it("does not resolve the inverse when every role opted out", () => {
+    const l = loader(
+      "roles: [change]\nworkflow:\n  change:\n    states: [proposed, closed]\n",
+    );
+    expect(l.getInverseType("supersedes")).to.be.undefined;
+  });
+
+  it("recognizes the implicit pair as configured relation types", () => {
+    const l = loader(base);
+    expect(l.isRelationType("supersedes")).to.be.true;
+    expect(l.isRelationType("superseded_by")).to.be.true;
+    expect(l.isRelationType("widget")).to.be.false;
+  });
+
+  it("lists the implicit pair among the declared relation types", () => {
+    const l = loader(base);
+    const declared = l.getDeclaredRelationTypes();
+    expect(declared.has("supersedes")).to.be.true;
+    expect(declared.has("superseded_by")).to.be.true;
+  });
+
+  it("omits the implicit pair from declared types when every role opted out", () => {
+    const l = loader(
+      "roles: [change]\nworkflow:\n  change:\n    states: [proposed, closed]\n",
+    );
+    const declared = l.getDeclaredRelationTypes();
+    expect(declared.has("supersedes")).to.be.false;
+    expect(declared.has("superseded_by")).to.be.false;
+  });
 });

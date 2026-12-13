@@ -238,6 +238,32 @@ describe("authoring lint catalogue", () => {
         rmSync(dir, { recursive: true, force: true });
       }
     });
+
+    it("accepts a label keyed by the implicit supersession relation", () => {
+      const { loader, dir } = configFrom(
+        [
+          "roles: [requirement]",
+          "workflow:",
+          "  requirement:",
+          "    states: [draft, approved, superseded]",
+          "labels:",
+          "  supersedes: Supersedes",
+          "  superseded_by: Superseded By",
+        ].join("\n"),
+      );
+      try {
+        const graph = new TraceabilityGraph(loader);
+        graph.addItem(item("REQ-001", "requirement"));
+
+        const hit = lintGraph({ graph, configLoader: loader }).find(
+          (f) => f.rule === "label-undeclared-relation",
+        );
+        expect(hit, "the implicit pair is declared, so no label finding").to.be
+          .undefined;
+      } finally {
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
   });
 
   describe("role-guidance-page-missing", () => {

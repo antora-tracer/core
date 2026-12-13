@@ -1322,7 +1322,19 @@ export class ConfigLoader {
   }
 
   /**
-   * Resolve the inverse type for a relation type, driven by `reverse` declarations.
+   * Whether the implicit same-role supersession relation is live for any
+   * declared role. When it is, `supersedes`/`superseded_by` are relation types
+   * the configuration declares implicitly, even though no `relations` entry
+   * names them — so the read-side helpers that walk `relations` must account
+   * for them, exactly as `isRelationAllowed` does.
+   */
+  private hasImplicitSupersession(): boolean {
+    return this.getConfig().roles.some((role) => this.maySupersede(role));
+  }
+
+  /**
+   * Resolve the inverse type for a relation type, driven by `reverse`
+   * declarations and the implicit supersession pair.
    * Returns the reverse type for a primary, or the primary for a reverse.
    */
   getInverseType(type: string): string | undefined {
@@ -1342,12 +1354,20 @@ export class ConfigLoader {
       }
     }
 
+    // Implicit same-role supersession: `supersedes` and `superseded_by` are
+    // inverses, so an incoming `supersedes` edge renders as `superseded_by`.
+    if (this.hasImplicitSupersession()) {
+      if (relation === SUPERSEDES) return SUPERSEDED_BY;
+      if (relation === SUPERSEDED_BY) return SUPERSEDES;
+    }
+
     return undefined;
   }
 
   /**
    * Check whether a name is any configured relation type (primary or reverse),
-   * regardless of the roles it connects.
+   * regardless of the roles it connects. The implicit supersession pair counts
+   * as configured whenever a role may supersede.
    */
   isRelationType(type: string): boolean {
     const relation = type.toLowerCase();
@@ -1358,13 +1378,20 @@ export class ConfigLoader {
         }
       }
     }
+    if (
+      this.hasImplicitSupersession() &&
+      (relation === SUPERSEDES || relation === SUPERSEDED_BY)
+    ) {
+      return true;
+    }
     return false;
   }
 
   /**
    * Every relation type the configuration declares, as authored and lowercase.
    * Primary names and their `reverse` names both count, because either may be
-   * authored. A lint rule compares a configured reference (`coverageRelations`,
+   * authored, and the implicit supersession pair counts when a role may
+   * supersede. A lint rule compares a configured reference (`coverageRelations`,
    * `labels`) against this set instead of re-walking `relations`.
    */
   getDeclaredRelationTypes(): Set<string> {
@@ -1380,6 +1407,10 @@ export class ConfigLoader {
           }
         }
       }
+    }
+    if (this.hasImplicitSupersession()) {
+      declared.add(SUPERSEDES);
+      declared.add(SUPERSEDED_BY);
     }
     return declared;
   }
