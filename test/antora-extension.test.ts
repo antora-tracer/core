@@ -876,8 +876,10 @@ A requirement from a partial file.
         .getTraceabilityExtension()
         .getAllItems()
         .filter((i) => i.id === "ARC-005");
-      expect(items, "ARC-005 should be registered exactly once").to.have
-        .lengthOf(1);
+      expect(
+        items,
+        "ARC-005 should be registered exactly once",
+      ).to.have.lengthOf(1);
     });
 
     it("records a repo-relative source path for local file:// view URLs", async () => {
@@ -3519,6 +3521,139 @@ Description.
       // Should NOT have double-slash after host
       expect(output).to.include("image::http://localhost:8000/graphviz/");
       expect(output).to.not.include("//graphviz");
+    });
+
+    it("should fall back to the playbook's kroki-server-url", async () => {
+      const ctx = createMockContext({
+        playbook: {
+          output: { dir: tempDir },
+          extensions: [],
+          asciidoc: {
+            attributes: { "kroki-server-url": "http://kroki.internal:8000" },
+          },
+        },
+      });
+      const ext = new AntoraTraceabilityExtension(ctx as any);
+      await waitForInit();
+
+      const content = `:traceability-graph: true
+
+[#REQ-001, item, role=requirement, title="Auth"]
+--
+addresses:ARC-001[]
+
+traceability:graph[]
+--
+
+[#ARC-001, item, role=architecture, title="Auth Module"]
+--
+Description.
+--
+`;
+
+      const file = {
+        src: { path: "test.adoc" },
+        contents: Buffer.from(content),
+      };
+      ctx.fireEvent("contentClassified", {
+        contentCatalog: {
+          findBy: ({ family }: { family: string }) =>
+            family === "page" ? [file] : [],
+        },
+      });
+
+      const output = file.contents.toString("utf8");
+      expect(output).to.include("image::http://kroki.internal:8000/graphviz/");
+      expect(output).to.not.include("kroki.io");
+    });
+
+    it("should fall back to the playbook's kroki-default-format", async () => {
+      const ctx = createMockContext({
+        playbook: {
+          output: { dir: tempDir },
+          extensions: [],
+          asciidoc: {
+            attributes: { "kroki-default-format": "png" },
+          },
+        },
+      });
+      const ext = new AntoraTraceabilityExtension(ctx as any);
+      await waitForInit();
+
+      const content = `:traceability-graph: true
+
+[#REQ-001, item, role=requirement, title="Auth"]
+--
+addresses:ARC-001[]
+
+traceability:graph[]
+--
+
+[#ARC-001, item, role=architecture, title="Auth Module"]
+--
+Description.
+--
+`;
+
+      const file = {
+        src: { path: "test.adoc" },
+        contents: Buffer.from(content),
+      };
+      ctx.fireEvent("contentClassified", {
+        contentCatalog: {
+          findBy: ({ family }: { family: string }) =>
+            family === "page" ? [file] : [],
+        },
+      });
+
+      const output = file.contents.toString("utf8");
+      expect(output).to.include("/graphviz/png/");
+    });
+
+    it("lets the extension config override the playbook attribute", async () => {
+      const ctx = createMockContext({
+        playbook: {
+          output: { dir: tempDir },
+          extensions: [],
+          asciidoc: {
+            attributes: { "kroki-server-url": "http://playbook:8000" },
+          },
+        },
+      });
+      const ext = new AntoraTraceabilityExtension(ctx as any, {
+        config: { krokiServerUrl: "http://config:8000" },
+      });
+      await waitForInit();
+
+      const content = `:traceability-graph: true
+
+[#REQ-001, item, role=requirement, title="Auth"]
+--
+addresses:ARC-001[]
+
+traceability:graph[]
+--
+
+[#ARC-001, item, role=architecture, title="Auth Module"]
+--
+Description.
+--
+`;
+
+      const file = {
+        src: { path: "test.adoc" },
+        contents: Buffer.from(content),
+      };
+      ctx.fireEvent("contentClassified", {
+        contentCatalog: {
+          findBy: ({ family }: { family: string }) =>
+            family === "page" ? [file] : [],
+        },
+      });
+
+      const output = file.contents.toString("utf8");
+      expect(output).to.include("image::http://config:8000/graphviz/");
+      expect(output).to.not.include("playbook:8000");
     });
   });
 

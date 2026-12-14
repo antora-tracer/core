@@ -104,6 +104,20 @@ See xref:reference/item-macro.adoc[Item Macro Reference] for the derived class n
 The `KROKI_SERVER_URL` environment variable overrides the `krokiServerUrl` option.
 When set, it is used as the Kroki server base URL instead of the configured value or the default `https://kroki.io`.
 
+`krokiServerUrl` and `krokiImageFormat` fall back to the playbook's AsciiDoc attributes `kroki-server-url` and `kroki-default-format` when the extension does not set them.
+Those are the same attributes `asciidoctor-kroki` reads, so one declaration drives both the extension's `tracer:graph[]`/`tracer:graph-coverage[]` diagrams and any `[plantuml]`/`[mermaid]` block on the site:
+
+[source,yaml]
+----
+asciidoc:
+  attributes:
+    kroki-server-url: http://localhost:8000
+    kroki-default-format: png
+----
+
+Resolution order for both the server and the format: the environment variable (`KROKI_SERVER_URL` / `KROKI_IMAGE_FORMAT`), then the extension config, then the playbook attribute, then the default (`https://kroki.io`, `svg`).
+An explicit extension-config value always wins over the playbook attribute.
+
 When matrix generation is enabled, the extension also registers a per-version `graph.json` snapshot as a site attachment under `traceability/graph.json`.
 The snapshot contains every item and relationship of that component version in the canonical `{ format, component, version, items, relationships }` shape, with per-item scope fields but no per-page `pubUrl` and no build-machine content-source root.
 It gives each published version a machine-readable record of its traceability graph.

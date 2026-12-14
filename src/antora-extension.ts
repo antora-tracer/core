@@ -138,7 +138,9 @@ const EMBED_MAX_DEPTH = 8;
 
 /** Quote an AsciiDoc attribute value when it is not a bare word. */
 function quoteAttr(value: string): string {
-  return /^[A-Za-z0-9_.-]+$/.test(value) ? value : `"${value.replace(/"/g, '\\"')}"`;
+  return /^[A-Za-z0-9_.-]+$/.test(value)
+    ? value
+    : `"${value.replace(/"/g, '\\"')}"`;
 }
 
 type NavigationEntry = {
@@ -200,6 +202,8 @@ export class AntoraTraceabilityExtension {
   private partialPageMap: PartialPageTargets = new Map();
   /** Parser duplicate-ID messages for the version being processed. */
   private duplicateIdMessages: string[] = [];
+  /** Whether the author set `krokiServerUrl`/`krokiImageFormat` explicitly. */
+  private readonly authoredKroki: { server: boolean; format: boolean };
 
   constructor(
     private readonly context: AntoraExtensionContext,
@@ -236,6 +240,18 @@ export class AntoraTraceabilityExtension {
         rc[lower] ??
         rc[camel] ??
         fallback) as T;
+    // Whether the author set the field explicitly, as opposed to it falling
+    // back to a default. `krokiImageFormat` defaults to `svg`, so without this
+    // the default would shadow the playbook's `kroki-default-format` in
+    // `krokiUrl`. An authored value always wins over the playbook attribute.
+    this.authoredKroki = {
+      server:
+        authored.krokiServerUrl !== undefined ||
+        authored.krokiserverurl !== undefined,
+      format:
+        authored.krokiImageFormat !== undefined ||
+        authored.krokiimageformat !== undefined,
+    };
     this.config = {
       ...rawConfig,
       configPath: pick("configPath", "configpath", ""),
@@ -1131,15 +1147,38 @@ export class AntoraTraceabilityExtension {
   /**
    * Encode source text as a Kroki URL for the given diagram type.
    * Uses deflate + base64url encoding.
+   *
+   * The server and format resolve from, in order: the environment
+   * (`KROKI_SERVER_URL` / `KROKI_IMAGE_FORMAT`), this extension's own
+   * `krokiServerUrl` / `krokiImageFormat` config, the playbook's AsciiDoc
+   * attributes (`kroki-server-url` / `kroki-default-format`, the same values
+   * `asciidoctor-kroki` reads), then `https://kroki.io` and `svg`. Sharing the
+   * playbook attribute means one declaration drives both the extension's
+   * diagrams and any `[plantuml]`/`[mermaid]` block on the same site, instead
+   * of the two silently pointing at different servers.
    */
   private krokiUrl(type: string, source: string): string {
+    const playbookAttrs: Record<string, unknown> =
+      (this.playbook ?? this.context?.playbook)?.asciidoc?.attributes ?? {};
+    const authoredServer =
+      typeof playbookAttrs["kroki-server-url"] === "string"
+        ? (playbookAttrs["kroki-server-url"] as string)
+        : undefined;
+    const authoredFormat =
+      typeof playbookAttrs["kroki-default-format"] === "string"
+        ? (playbookAttrs["kroki-default-format"] as string)
+        : undefined;
     const serverUrl = (
       process.env.KROKI_SERVER_URL ||
-      this.config.krokiServerUrl ||
+      (this.authoredKroki.server ? this.config.krokiServerUrl : "") ||
+      authoredServer ||
       "https://kroki.io"
     ).replace(/\/$/, "");
     const format =
-      process.env.KROKI_IMAGE_FORMAT || this.config.krokiImageFormat || "svg";
+      process.env.KROKI_IMAGE_FORMAT ||
+      (this.authoredKroki.format ? this.config.krokiImageFormat : "") ||
+      authoredFormat ||
+      "svg";
     const compressed = deflateSync(Buffer.from(source, "utf-8"));
     const encoded = Buffer.from(compressed).toString("base64url");
     return `${serverUrl}/${type}/${format}/${encoded}`;
@@ -2004,7 +2043,9 @@ export class AntoraTraceabilityExtension {
       return;
     }
 
-    if (!RENDERING_MACRO_NAMESPACES.some((ns) => content.includes(`${ns}:embed[`))) {
+    if (
+      !RENDERING_MACRO_NAMESPACES.some((ns) => content.includes(`${ns}:embed[`))
+    ) {
       return;
     }
 
@@ -2018,7 +2059,10 @@ export class AntoraTraceabilityExtension {
     const currentComponent = file.src?.component || undefined;
     const currentModule = file.src?.module || undefined;
     const version = file.src?.version || undefined;
-    const linkDisplayPolicy = this.resolveLinkDisplayPolicy(docAttrs, sourceFile);
+    const linkDisplayPolicy = this.resolveLinkDisplayPolicy(
+      docAttrs,
+      sourceFile,
+    );
 
     const skipRanges = [
       ...this.findVerbatimRanges(content),
@@ -2064,7 +2108,9 @@ export class AntoraTraceabilityExtension {
     for (let i = replacements.length - 1; i >= 0; i--) {
       const r = replacements[i];
       modifiedContent =
-        modifiedContent.slice(0, r.start) + r.text + modifiedContent.slice(r.end);
+        modifiedContent.slice(0, r.start) +
+        r.text +
+        modifiedContent.slice(r.end);
     }
     const buf = Buffer.from(modifiedContent, "utf8");
     if (file.contents) file.contents = buf;
@@ -2135,7 +2181,15 @@ export class AntoraTraceabilityExtension {
     );
 
     // Nested embeds inside the copy expand too, with the recursion guard.
-    body = this.expandEmbedsInText(body, id, component, version, ctx, depth, visited);
+    body = this.expandEmbedsInText(
+      body,
+      id,
+      component,
+      version,
+      ctx,
+      depth,
+      visited,
+    );
     visited.delete(id);
 
     const className = statusClass(item.status);
