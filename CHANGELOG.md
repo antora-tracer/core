@@ -2,6 +2,11 @@
 
 All notable changes to the Antora Requirements Traceability Extension.
 
+## [0.42.4] — 2026-12-14
+
+### Fixed
+- `tracer:graph[]` and `tracer:graph-coverage[]` ignored the playbook's Kroki configuration. They built their image URLs from the extension's own `krokiServerUrl`/`krokiImageFormat` only, while `asciidoctor-kroki` — used for `[plantuml]` and `[mermaid]` blocks — reads the playbook's `kroki-server-url`/`kroki-default-format` AsciiDoc attributes. A site pointing Kroki at a local server therefore split its diagram rendering: PlantUML/Mermaid blocks went local while the traceability diagrams still called `kroki.io`. `krokiUrl` now falls back to those playbook attributes, so one declaration drives both. An explicit `krokiServerUrl`/`krokiImageFormat` still wins over the playbook attribute, and the environment variables still win over both; the `krokiImageFormat` default (`svg`) no longer shadows the playbook's `kroki-default-format`.
+
 ## [0.42.3] — 2026-12-13
 
 ### Fixed
