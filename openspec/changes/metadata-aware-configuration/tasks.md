@@ -35,9 +35,9 @@
 - [x] 5.2 `reference/cli.adoc` — the `role-guidance --json` shape gains `metadata`
 - [x] 5.3 `reference/item-macro.adoc` or `reference/traceability-macros.adoc` — the row filter grammar's attribute predicates, wherever the grammar is restated
 - [x] 5.4 ADR in `examples/tracer/modules/ROOT/pages/explanation/adr/` (next number, registered in `adr/index.adoc`): why gates name relations and metadata instead of gaining per-role rule types, and why core stores vocabulary opaquely
-- [ ] 5.5 Rebuild the example site (`pnpm exec antora antora-playbook.yml`) and confirm matrices, the `role-guidance` output, and a gate on an example requirement all render
+- [x] 5.5 Rebuild the example site (`npx antora antora-playbook.yml`) and confirm matrices, the `role-guidance` output, and a gate on an example requirement all render — matrices at `_attachments/traceability/matrix-*.html`, `role-guidance` at `guidance/requirement.html`, and `examples/traceability.yml` gained a `requirement.approved` gate that `REQ-219`/`TST-005` satisfies (proven live: `depends_on` makes `validate` exit 1)
 
 ## 6. Hand-off
 
 - [x] 6.1 Bump the extension version per the release-consistency rules, and note the config surface addition for tracer-spec's pinned range
-- [ ] 6.2 Report to tracer-spec: the three surfaces are available (`roleMetadata`, attribute row filters, `requiresRelations`), so CHG-074 can consume them in a follow-up change with no core change of its own
+- [x] 6.2 Report to tracer-spec: the three surfaces are available (`roleMetadata`, attribute row filters, `requiresRelations`), so CHG-074 can consume them in a follow-up change with no core change of its own — reported 2026-12-20; the follow-up is a pin bump to `^0.43.0`

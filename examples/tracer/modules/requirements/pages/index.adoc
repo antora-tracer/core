@@ -60,7 +60,7 @@ Source: openspec/specs/bidirectional-relationship-merge/spec.md
 tracer:links[]
 --
 
-[#REQ-219, item, role=requirement, title="Reverse-authored relationships are detected"]
+[#REQ-219, item, role=requirement, status=approved, title="Reverse-authored relationships are detected"]
 --
 The system SHALL detect when a newly added relationship is authored with the reverse of an existing relationship's type — the existing edge goes from B to A with a type whose declared `reverse` equals the new edge's type.
 

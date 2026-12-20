@@ -62,6 +62,18 @@ matrices:
     coverageRelations:
       design: [addresses]
     rowFilter: "status != 'draft'"
+
+# A gate: an approved requirement must carry a verifying test.
+workflow:
+  requirement:
+    states: [draft, reviewed, approved, superseded]
+
+validation:
+  requirement:
+    approved:
+      requiresRelations:
+        - relation: verifies
+          role: test
 idAllocation:
   endpoint: https://tracerid.conemso.de
   token: ${TRACER_ID_TOKEN}
