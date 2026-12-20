@@ -302,13 +302,28 @@ addresses:REQ-211[]
 tracer:links[]
 --
 
-[#ARC-040, item, role=design, title="Graph diff", addresses="REQ-212, REQ-213, REQ-214, REQ-225, REQ-226, REQ-216, REQ-217, REQ-263, REQ-264"]
+[#ARC-040, item, role=design, title="Graph diff", addresses="REQ-212, REQ-213, REQ-214, REQ-225, REQ-226, REQ-216, REQ-217, REQ-263, REQ-264, REQ-462, REQ-463"]
 --
 `GraphDiff.diffGraphs(prev, next)` compares two graph snapshots by component-qualified item identity (component + version, when present, then ID), classifying each item as added, removed, or modified without hardcoding any role name.
 Items without a component fall back to bare ID, so the single-repo CLI `diff` path is unchanged.
 A surviving item is `modified` when a compared field (`title`, `content`, `role`, `status`, or `attributes`) differs, and relationship deltas are reported only between surviving items, except `supersedes` history links.
 `diffSnapshots()` diffs two loaded `GraphSnapshot` JSON artifacts at the data level, so snapshots can be diffed without reconstructing a graph.
+The `diff` command adds a baseline projection: it compares the current graph against a baseline source directory or a JSON snapshot, the two sources being mutually exclusive and exactly one required, so a published artifact is comparable without a checkout.
+The projection itself is the baselined-item immutability rule (`ARC-055`), and it is advisory — it reports in-place edits and changes no exit status.
 See xref:explanation/adr/0010-identity-first-graph-diff.adoc[ADR-010].
+
+tracer:links[]
+--
+
+[#ARC-055, item, role=design, title="Baselined item immutability report", addresses="REQ-464, REQ-465, REQ-466, REQ-467"]
+--
+*Baselined item immutability*
+
+`immutabilityViolations(prev, next, config)` reports an item whose body changed after it was baselined: it held a state named by `workflow.<role>.baselined` in the baseline graph, its `content` or `title` differs in the current graph, and no item supersedes it in the current graph.
+The report names the item and the changed fields; a metadata-only change and an item in a state outside the declared `baselined` list are not reported.
+`ConfigLoader` rejects a `baselined` state that is not in the role's `states`, and a role whose `workflow` entry declares no `baselined` has no frozen states, so the rule is inert until a project opts in.
+The rule compares two graphs and takes either a baseline source directory or a stored JSON snapshot as the baseline, so a CI run without a git worktree compares against a published artifact.
+It is advisory: the report reaches the human output and, under `--json`, a field of the diff document, while the command's exit status and the graph's structural validation are unchanged.
 
 tracer:links[]
 --
@@ -328,9 +343,11 @@ addresses:REQ-262[]
 tracer:links[]
 --
 
-[#ARC-047, item, role=design, title="Role-based authoring guidance", addresses="REQ-265, REQ-266, REQ-267, REQ-268, REQ-269, REQ-270"]
+[#ARC-047, item, role=design, title="Role-based authoring guidance", addresses="REQ-265, REQ-266, REQ-267, REQ-268, REQ-269, REQ-270, REQ-461"]
 --
 Per-role authoring guidance is config data, not hardcoded: the `roleGuidance` config section maps a role to an AsciiDoc `page` and an optional `idPrefix`, merging through the preset `extends` chain per role and per key, so a project overrides only the key it declares and an empty `idPrefix` clears an inherited one.
+The role's vocabulary is declared beside it in `roleMetadata`, a mapping of a role to vocabulary keys each holding a scalar or a list of scalars, merging per role and per key through the same chain.
+`ConfigLoader` rejects an entry naming a role the configuration does not declare and a value that is neither a scalar nor a list of scalars, naming the role and the key.
 The `role-guidance` CLI command resolves and reports the page and prefix, `role-metadata` reports the role's declared vocabulary whether or not it has guidance, and the bundled `write-item` skill consumes both when authoring an item.
 At build time, `resolveGuidanceEntries()` renders each resolved page to HTML and registers it as `traceability/guidance/<role>.html` in the content catalog (same attachment mechanism as matrices), so guidance renders in the consuming site without the project copying pages into its own content sources.
 
@@ -602,7 +619,7 @@ tracer:links[]
 
 === CLI Tool
 
-[#ARC-023, item, role=design, title="Commander-based CLI with subcommands", addresses="REQ-056, REQ-280, REQ-420, REQ-402"]
+[#ARC-023, item, role=design, title="Commander-based CLI with subcommands", addresses="REQ-056, REQ-280, REQ-420, REQ-402, REQ-468, REQ-469, REQ-471, REQ-472"]
 --
 The CLI is built on https://www.npmjs.com/package/commander[Commander] with
 subcommands for processing (`process`), matrix generation (`matrix`)
@@ -615,6 +632,8 @@ item lifecycle management (`archive`, `remove`), authoring guidance
 (`role-guidance`), role vocabulary (`role-metadata`), and capability
 introspection (`schema`, which dumps the registered tree as JSON).
 Global `--config`, `--preset`, and `--dry-run` flags apply to all commands; `--dry-run` makes every writing command report what it would do and change nothing.
+Graph-building commands take an Antora playbook as an alternative to `-i/--input`, and the two are mutually exclusive.
+When a playbook is given and no explicit `--config` is passed, the command loads the `configPath` the playbook's tracer extension declares, falling back to discovery and the preset when the playbook declares none.
 The CLI
 operates standalone — it does not require an Antora build pipeline.
 
@@ -713,7 +732,7 @@ tracer:links[]
 
 === ID Allocation Server
 
-[#ARC-048, item, role=design, title="Shared monotonic ID allocator", addresses="REQ-284, REQ-276, REQ-285"]
+[#ARC-048, item, role=design, title="Shared monotonic ID allocator", addresses="REQ-284, REQ-276, REQ-285, REQ-470"]
 --
 *Shared monotonic ID allocator*
 
@@ -722,6 +741,7 @@ It exists because parallel authoring cannot be deduplicated locally: `next-id`'s
 A single monotonic allocation source — the server — replaces that race with an atomic counter, so distributed authors share one sequence instead of colliding on locally computed IDs.
 
 The CLI's `next-id` requests an ID from the server when `idAllocation.endpoint` is configured, and fails closed when the server is unreachable.
+`getNextId` derives each prefix's maximum from the item's identifier rather than from the key the graph stores the item under, so an item harvested with component/version scope counts toward the next ID.
 The `seed` command exports the server's per-prefix `start` values so an existing sequence can continue without colliding at `001`.
 
 Projects (tenants) are persisted in the server's SQLite store and managed at runtime through an admin API gated by an `adminToken`, with project tokens stored hashed.
@@ -731,12 +751,15 @@ Each prefix's `start` and `width` resolve per `(tenant, prefix)` via an opt-in `
 tracer:links[]
 --
 
-[#ARC-049, item, role=design, title="Workflow validation gates in the graph", addresses="REQ-399"]
+[#ARC-049, item, role=design, title="Workflow validation gates in the graph", addresses="REQ-399, REQ-473, REQ-474"]
 --
 *Workflow validation gates*
 
-`TraceabilityGraph.getWorkflowValidationErrors()` enforces the configuration's `validation.<role>.<status>.requiresRoles` rules.
-For every item whose `status` matches a configured rule, it requires at least one relationship to an item of each listed role.
+`TraceabilityGraph.getWorkflowValidationErrors()` enforces the configuration's `validation.<role>.<status>` rules.
+A rule's `requiresRoles` list requires, for every item at that status, at least one relationship to an item of each listed role.
+A rule's `requiresRelations` list requires a relation of the named type whose other endpoint carries the named role and whose attributes match every value the entry lists; absent `attributes`, the related item's attributes are not matched against.
+The two keys are evaluated independently, so a rule may declare both.
+An unmet rule is reported with the item's identifier, its role and status, and its source location.
 The lookup is undirected: a relation stores with either endpoint as source depending on which side authored it (`change addresses requirement` versus `requirement addressed_by change`), so the check reads both directions rather than the outgoing side alone.
 
 `validate()` includes these errors, so the CLI and the Antora build share one enforcement point.

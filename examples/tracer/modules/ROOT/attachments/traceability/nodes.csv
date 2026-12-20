@@ -3148,7 +3148,18 @@ ARC-040,ARC-040,,,ARC-040 — Graph diff,design,,explanation/architecture.adoc,"
 Items without a component fall back to bare ID, so the single-repo CLI `diff` path is unchanged.
 A surviving item is `modified` when a compared field (`title`, `content`, `role`, `status`, or `attributes`) differs, and relationship deltas are reported only between surviving items, except `supersedes` history links.
 `diffSnapshots()` diffs two loaded `GraphSnapshot` JSON artifacts at the data level, so snapshots can be diffed without reconstructing a graph.
+The `diff` command adds a baseline projection: it compares the current graph against a baseline source directory or a JSON snapshot, the two sources being mutually exclusive and exactly one required, so a published artifact is comparable without a checkout.
+The projection itself is the baselined-item immutability rule (`ARC-055`), and it is advisory — it reports in-place edits and changes no exit status.
 See xref:explanation/adr/0010-identity-first-graph-diff.adoc[ADR-010].
+
+tracer:links[]"""
+ARC-055,ARC-055,,,ARC-055 — Baselined item immutability report,design,,explanation/architecture.adoc,"""*Baselined item immutability*
+
+`immutabilityViolations(prev, next, config)` reports an item whose body changed after it was baselined: it held a state named by `workflow.<role>.baselined` in the baseline graph, its `content` or `title` differs in the current graph, and no item supersedes it in the current graph.
+The report names the item and the changed fields; a metadata-only change and an item in a state outside the declared `baselined` list are not reported.
+`ConfigLoader` rejects a `baselined` state that is not in the role's `states`, and a role whose `workflow` entry declares no `baselined` has no frozen states, so the rule is inert until a project opts in.
+The rule compares two graphs and takes either a baseline source directory or a stored JSON snapshot as the baseline, so a CI run without a git worktree compares against a published artifact.
+It is advisory: the report reaches the human output and, under `--json`, a field of the diff document, while the command's exit status and the graph's structural validation are unchanged.
 
 tracer:links[]"""
 ARC-046,ARC-046,,,ARC-046 — Site-graph harvest and canonical snapshots,design,,explanation/architecture.adoc,"""`SiteGraph.harvestSiteFiles(playbook)` resolves an Antora playbook through `@antora/playbook-builder`, `@antora/content-aggregator`, and `@antora/content-classifier` — stopping before document conversion — and returns each `.adoc` page and partial with its `component`, `module`, and `version` scope, sorted by component, version, module, and path so the harvest order is stable.
@@ -3163,6 +3174,8 @@ addresses:REQ-262[]
 
 tracer:links[]"""
 ARC-047,ARC-047,,,ARC-047 — Role-based authoring guidance,design,,explanation/architecture.adoc,"""Per-role authoring guidance is config data, not hardcoded: the `roleGuidance` config section maps a role to an AsciiDoc `page` and an optional `idPrefix`, merging through the preset `extends` chain per role and per key, so a project overrides only the key it declares and an empty `idPrefix` clears an inherited one.
+The role's vocabulary is declared beside it in `roleMetadata`, a mapping of a role to vocabulary keys each holding a scalar or a list of scalars, merging per role and per key through the same chain.
+`ConfigLoader` rejects an entry naming a role the configuration does not declare and a value that is neither a scalar nor a list of scalars, naming the role and the key.
 The `role-guidance` CLI command resolves and reports the page and prefix, `role-metadata` reports the role's declared vocabulary whether or not it has guidance, and the bundled `write-item` skill consumes both when authoring an item.
 At build time, `resolveGuidanceEntries()` renders each resolved page to HTML and registers it as `traceability/guidance/<role>.html` in the content catalog (same attachment mechanism as matrices), so guidance renders in the consuming site without the project copying pages into its own content sources.
 
@@ -3365,6 +3378,8 @@ item lifecycle management (`archive`, `remove`), authoring guidance
 (`role-guidance`), role vocabulary (`role-metadata`), and capability
 introspection (`schema`, which dumps the registered tree as JSON).
 Global `--config`, `--preset`, and `--dry-run` flags apply to all commands; `--dry-run` makes every writing command report what it would do and change nothing.
+Graph-building commands take an Antora playbook as an alternative to `-i/--input`, and the two are mutually exclusive.
+When a playbook is given and no explicit `--config` is passed, the command loads the `configPath` the playbook's tracer extension declares, falling back to discovery and the preset when the playbook declares none.
 The CLI
 operates standalone — it does not require an Antora build pipeline.
 
@@ -3446,6 +3461,7 @@ It exists because parallel authoring cannot be deduplicated locally: `next-id`'s
 A single monotonic allocation source — the server — replaces that race with an atomic counter, so distributed authors share one sequence instead of colliding on locally computed IDs.
 
 The CLI's `next-id` requests an ID from the server when `idAllocation.endpoint` is configured, and fails closed when the server is unreachable.
+`getNextId` derives each prefix's maximum from the item's identifier rather than from the key the graph stores the item under, so an item harvested with component/version scope counts toward the next ID.
 The `seed` command exports the server's per-prefix `start` values so an existing sequence can continue without colliding at `001`.
 
 Projects (tenants) are persisted in the server's SQLite store and managed at runtime through an admin API gated by an `adminToken`, with project tokens stored hashed.
@@ -3455,8 +3471,11 @@ Each prefix's `start` and `width` resolve per `(tenant, prefix)` via an opt-in `
 tracer:links[]"""
 ARC-049,ARC-049,,,ARC-049 — Workflow validation gates in the graph,design,,explanation/architecture.adoc,"""*Workflow validation gates*
 
-`TraceabilityGraph.getWorkflowValidationErrors()` enforces the configuration's `validation.<role>.<status>.requiresRoles` rules.
-For every item whose `status` matches a configured rule, it requires at least one relationship to an item of each listed role.
+`TraceabilityGraph.getWorkflowValidationErrors()` enforces the configuration's `validation.<role>.<status>` rules.
+A rule's `requiresRoles` list requires, for every item at that status, at least one relationship to an item of each listed role.
+A rule's `requiresRelations` list requires a relation of the named type whose other endpoint carries the named role and whose attributes match every value the entry lists; absent `attributes`, the related item's attributes are not matched against.
+The two keys are evaluated independently, so a rule may declare both.
+An unmet rule is reported with the item's identifier, its role and status, and its source location.
 The lookup is undirected: a relation stores with either endpoint as source depending on which side authored it (`change addresses requirement` versus `requirement addressed_by change`), so the check reads both directions rather than the outgoing side alone.
 
 `validate()` includes these errors, so the CLI and the Antora build share one enforcement point.
@@ -3810,7 +3829,8 @@ verifies:REQ-434[]
 tracer:links[]"""
 TST-003,TST-003,,,TST-003 — CLI Tests,test,,self-traceability/test-plan.adoc,"""Test file: `test/cli.test.ts`
 
-Tests the Commander-based CLI — process command (valid content, empty content, invalid paths, malformed macros), matrix command (generation, empty graph), validate command (invalid graph state, no-input fail-closed, an item-less directory passing), export command (empty graph), stats command (empty statistics), preset commands (invalid names, init, listing), help command, and next-id command (sequential ID generation, padding preservation, prefix matching, remote allocation, fail-closed errors, authentication failures, and --local bypass), and that `matrix -f json`, `matrix -f csv`, and `seed` write only parseable data to stdout. Also covers the `--json` alias on `matrix` and `process`, `diff` requiring both `--from` and `--to`, `site-graph` spelling its output flag `--output`, and `role-guidance --json` (the resolved object, `--content`, a role that declares no `idPrefix`, and the unchanged prose path). Usage errors are asserted to exit `2` under the error contract.
+Tests the Commander-based CLI — process command (valid content, empty content, invalid paths, malformed macros), matrix command (generation, empty graph), validate command (invalid graph state, no-input fail-closed, an item-less directory passing), export command (empty graph), stats command (empty statistics), preset commands (invalid names, init, listing), help command, and next-id command (sequential ID generation, padding preservation, prefix matching, remote allocation, fail-closed errors, authentication failures, and --local bypass), and that `matrix -f json`, `matrix -f csv`, and `seed` write only parseable data to stdout. Also covers the `--json` alias on `matrix` and `process`, `diff` requiring both `--from` and `--to`, `site-graph` spelling its output flag `--output`, and `role-guidance --json` (the resolved object, `--content`, a role that declares no `idPrefix`, and the unchanged prose path).
+The `diff` suite also covers the baseline projection — `--from` combined with `--baseline` is rejected and a baselined in-place edit is reported without a non-zero exit — and the next-id suite counts a component-scoped item whose map key is not its ID. Usage errors are asserted to exit `2` under the error contract.
 
 verifies:REQ-056[]
 verifies:REQ-150[]
@@ -3823,6 +3843,10 @@ verifies:REQ-423[]
 verifies:REQ-424[]
 verifies:REQ-425[]
 verifies:REQ-432[]
+verifies:REQ-462[]
+verifies:REQ-463[]
+verifies:REQ-467[]
+verifies:REQ-470[]
 verifies:REQ-445[]
 verifies:REQ-447[]
 
@@ -4161,6 +4185,7 @@ tracer:links[]"""
 TST-032,TST-032,,,TST-032 — Playbook Input Tests,test,,self-traceability/test-plan.adoc,"""Test file: `test/playbook-input.test.ts`
 
 Tests playbook input on the `matrix`, `validate`, and `query` commands: the `[playbook]` argument and `--playbook` option listed in help, mutual exclusion of a playbook with `-i` (and `--snapshot` for `query`), matrix generation with a cross-component link, playbook validation of a clean graph, the same ID in two components staying distinct, an empty harvest failing instead of reporting a pass, and the local `-i` regression for each command.
+It also covers `next-id`'s playbook argument and its mutual exclusion with `-i` when no allocator is configured, and the `configPath` a playbook's tracer extension declares, with the preset fallback when it declares none.
 
 verifies:REQ-403[]
 verifies:REQ-404[]
@@ -4168,6 +4193,10 @@ verifies:REQ-405[]
 verifies:REQ-406[]
 verifies:REQ-407[]
 verifies:REQ-408[]
+verifies:REQ-468[]
+verifies:REQ-469[]
+verifies:REQ-471[]
+verifies:REQ-472[]
 verifies:REQ-432[]
 verifies:REQ-433[]
 
@@ -4247,6 +4276,33 @@ TST-040,TST-040,,,TST-040 — Role Guidance Merge Tests,test,,self-traceability/
 Tests `roleGuidance` merging through the `extends` chain in `ConfigLoader`: an entry declaring only the page keeps the base's `idPrefix`, one declaring only the `idPrefix` keeps the base's page, an empty `idPrefix` clears an inherited one, a project entry for one role leaves the base's other roles equal to the base, and a project extending `requirements-engineering` keeps that preset's `REQ` prefix when it overrides the page alone.
 
 verifies:REQ-267[]
+
+tracer:links[]"""
+TST-041,TST-041,,,TST-041 — Baselined Item Immutability Tests,test,,self-traceability/test-plan.adoc,"""Test file: `test/immutability.test.ts`
+
+Tests `immutabilityViolations`: a body change on a baselined item is reported with its changed fields, a title change likewise, a superseded item and an item in a state outside the declared `baselined` list are not reported, a metadata-only change is not reported, the rule is inert when no role declares `baselined`, a graph is compared against a serialized snapshot, and `ConfigLoader` rejects a `baselined` state the role does not declare.
+
+verifies:REQ-462[]
+verifies:REQ-463[]
+verifies:REQ-464[]
+verifies:REQ-465[]
+verifies:REQ-466[]
+verifies:REQ-467[]
+
+tracer:links[]"""
+TST-042,TST-042,,,TST-042 — Workflow Validation Gate Tests,test,,self-traceability/test-plan.adoc,"""Test file: `test/validate-workflow.test.ts`
+
+Tests `requiresRelations` gates: a gate passes when the named relation reaches an item of the role holding the listed value, an unmet gate is reported naming the item, the relation and the value, a gate whose only relation points at another role or whose related item holds a different value is reported, every listed value must match, `requiresRoles` and `requiresRelations` are evaluated independently, a `requiresRoles`-only rule behaves as before, and an undeclared relation or role is rejected at load.
+
+verifies:REQ-473[]
+verifies:REQ-474[]
+
+tracer:links[]"""
+TST-043,TST-043,,,TST-043 — Role Metadata Config Tests,test,,self-traceability/test-plan.adoc,"""Test file: `test/config-role-metadata.test.ts`
+
+Tests the `roleMetadata` section in `ConfigLoader`: a declared list value and a scalar value both resolve, role keys are lowercased while vocabulary keys stay verbatim, an entry naming a role the configuration does not declare is rejected, a value that is neither a scalar nor a list of scalars is rejected, a list holding a non-scalar is rejected, the section is inert when no vocabulary is declared, and keys merge per key through the preset `extends` chain.
+
+verifies:REQ-461[]
 
 tracer:links[]"""
 PRQ-001,PRQ-001,,,PRQ-001 — CI workflows trigger on push and PR,process_requirement,,self-traceability/delivery-process.adoc,"""The GitHub Actions CI workflow SHALL trigger on every push to `main` and every pull request.

@@ -113,7 +113,8 @@ tracer:links[]
 --
 Test file: `test/cli.test.ts`
 
-Tests the Commander-based CLI — process command (valid content, empty content, invalid paths, malformed macros), matrix command (generation, empty graph), validate command (invalid graph state, no-input fail-closed, an item-less directory passing), export command (empty graph), stats command (empty statistics), preset commands (invalid names, init, listing), help command, and next-id command (sequential ID generation, padding preservation, prefix matching, remote allocation, fail-closed errors, authentication failures, and --local bypass), and that `matrix -f json`, `matrix -f csv`, and `seed` write only parseable data to stdout. Also covers the `--json` alias on `matrix` and `process`, `diff` requiring both `--from` and `--to`, `site-graph` spelling its output flag `--output`, and `role-guidance --json` (the resolved object, `--content`, a role that declares no `idPrefix`, and the unchanged prose path). Usage errors are asserted to exit `2` under the error contract.
+Tests the Commander-based CLI — process command (valid content, empty content, invalid paths, malformed macros), matrix command (generation, empty graph), validate command (invalid graph state, no-input fail-closed, an item-less directory passing), export command (empty graph), stats command (empty statistics), preset commands (invalid names, init, listing), help command, and next-id command (sequential ID generation, padding preservation, prefix matching, remote allocation, fail-closed errors, authentication failures, and --local bypass), and that `matrix -f json`, `matrix -f csv`, and `seed` write only parseable data to stdout. Also covers the `--json` alias on `matrix` and `process`, `diff` requiring both `--from` and `--to`, `site-graph` spelling its output flag `--output`, and `role-guidance --json` (the resolved object, `--content`, a role that declares no `idPrefix`, and the unchanged prose path).
+The `diff` suite also covers the baseline projection — `--from` combined with `--baseline` is rejected and a baselined in-place edit is reported without a non-zero exit — and the next-id suite counts a component-scoped item whose map key is not its ID. Usage errors are asserted to exit `2` under the error contract.
 
 verifies:REQ-056[]
 verifies:REQ-150[]
@@ -126,6 +127,10 @@ verifies:REQ-423[]
 verifies:REQ-424[]
 verifies:REQ-425[]
 verifies:REQ-432[]
+verifies:REQ-462[]
+verifies:REQ-463[]
+verifies:REQ-467[]
+verifies:REQ-470[]
 verifies:REQ-445[]
 verifies:REQ-447[]
 
@@ -580,6 +585,7 @@ tracer:links[]
 Test file: `test/playbook-input.test.ts`
 
 Tests playbook input on the `matrix`, `validate`, and `query` commands: the `[playbook]` argument and `--playbook` option listed in help, mutual exclusion of a playbook with `-i` (and `--snapshot` for `query`), matrix generation with a cross-component link, playbook validation of a clean graph, the same ID in two components staying distinct, an empty harvest failing instead of reporting a pass, and the local `-i` regression for each command.
+It also covers `next-id`'s playbook argument and its mutual exclusion with `-i` when no allocator is configured, and the `configPath` a playbook's tracer extension declares, with the preset fallback when it declares none.
 
 verifies:REQ-403[]
 verifies:REQ-404[]
@@ -587,6 +593,10 @@ verifies:REQ-405[]
 verifies:REQ-406[]
 verifies:REQ-407[]
 verifies:REQ-408[]
+verifies:REQ-468[]
+verifies:REQ-469[]
+verifies:REQ-471[]
+verifies:REQ-472[]
 verifies:REQ-432[]
 verifies:REQ-433[]
 
@@ -698,6 +708,45 @@ Test file: `test/config-role-guidance-merge.test.ts`
 Tests `roleGuidance` merging through the `extends` chain in `ConfigLoader`: an entry declaring only the page keeps the base's `idPrefix`, one declaring only the `idPrefix` keeps the base's page, an empty `idPrefix` clears an inherited one, a project entry for one role leaves the base's other roles equal to the base, and a project extending `requirements-engineering` keeps that preset's `REQ` prefix when it overrides the page alone.
 
 verifies:REQ-267[]
+
+tracer:links[]
+--
+
+[#TST-041, item, role=test, title="Baselined Item Immutability Tests"]
+--
+Test file: `test/immutability.test.ts`
+
+Tests `immutabilityViolations`: a body change on a baselined item is reported with its changed fields, a title change likewise, a superseded item and an item in a state outside the declared `baselined` list are not reported, a metadata-only change is not reported, the rule is inert when no role declares `baselined`, a graph is compared against a serialized snapshot, and `ConfigLoader` rejects a `baselined` state the role does not declare.
+
+verifies:REQ-462[]
+verifies:REQ-463[]
+verifies:REQ-464[]
+verifies:REQ-465[]
+verifies:REQ-466[]
+verifies:REQ-467[]
+
+tracer:links[]
+--
+
+[#TST-042, item, role=test, title="Workflow Validation Gate Tests"]
+--
+Test file: `test/validate-workflow.test.ts`
+
+Tests `requiresRelations` gates: a gate passes when the named relation reaches an item of the role holding the listed value, an unmet gate is reported naming the item, the relation and the value, a gate whose only relation points at another role or whose related item holds a different value is reported, every listed value must match, `requiresRoles` and `requiresRelations` are evaluated independently, a `requiresRoles`-only rule behaves as before, and an undeclared relation or role is rejected at load.
+
+verifies:REQ-473[]
+verifies:REQ-474[]
+
+tracer:links[]
+--
+
+[#TST-043, item, role=test, title="Role Metadata Config Tests"]
+--
+Test file: `test/config-role-metadata.test.ts`
+
+Tests the `roleMetadata` section in `ConfigLoader`: a declared list value and a scalar value both resolve, role keys are lowercased while vocabulary keys stay verbatim, an entry naming a role the configuration does not declare is rejected, a value that is neither a scalar nor a list of scalars is rejected, a list holding a non-scalar is rejected, the section is inert when no vocabulary is declared, and keys merge per key through the preset `extends` chain.
+
+verifies:REQ-461[]
 
 tracer:links[]
 --
