@@ -60,7 +60,7 @@ The `roleGuidance` section SHALL merge through the preset `extends` chain the sa
 
 ### Requirement: CLI resolves and reports guidance
 The CLI SHALL provide a `role-guidance <role>` command that resolves the guidance through the `extends` chain and reports the resolved page path and `idPrefix`.
-The command SHALL accept `--json`, and with it SHALL write a single JSON object to standard output containing the role, the resolved page path, and the `idPrefix` when one exists; `--content` SHALL add the page body to that object. Without `--json`, the command SHALL keep printing the prose `page:` and `idPrefix:` lines unchanged.
+The command SHALL accept `--json`, and with it SHALL write a single JSON object to standard output containing the role, the resolved page path, the `idPrefix` when one exists, and the role's declared vocabulary (`roleMetadata.<role>`) when one exists; `--content` SHALL add the page body to that object. The vocabulary field SHALL be omitted when the role declares none, and the `idPrefix` field SHALL keep the same rule. Without `--json`, the command SHALL keep printing the prose `page:` and `idPrefix:` lines unchanged.
 
 #### Scenario: resolved guidance for a known role
 - **WHEN** `antora-tracer role-guidance requirement` runs against a project extending `requirements-engineering`
@@ -84,6 +84,15 @@ The command SHALL accept `--json`, and with it SHALL write a single JSON object 
 - **WHEN** `role-guidance requirement --json --content` runs
 - **THEN** the JSON object SHALL include the guidance page body as a field
 - **AND** without `--content` that field SHALL be absent
+
+#### Scenario: declared vocabulary is reported
+- **WHEN** the configuration declares `roleMetadata.requirement.levels: [platform, component]`
+- **AND** `role-guidance requirement --json` runs
+- **THEN** the JSON object SHALL include a `metadata` field holding that key and value
+
+#### Scenario: vocabulary field is omitted when undeclared
+- **WHEN** the configuration declares no `roleMetadata` for the role
+- **THEN** the JSON object SHALL omit the `metadata` field rather than emit an empty object or a null
 
 #### Scenario: prose output unchanged without the flag
 - **WHEN** `role-guidance requirement` runs without `--json`
