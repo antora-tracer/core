@@ -30,7 +30,7 @@
 
 - [x] 5.1 ADR in `examples/tracer/modules/ROOT/pages/explanation/adr/` (next number, registered in `adr/index.adoc`): why guidance merges per key, why an empty string is the clear spelling, and why vocabulary gets its own command rather than a wider `role-guidance`
 - [x] 5.2 Rebuild the example site (`pnpm exec antora antora-playbook.yml`) and confirm the guidance pages still render and the new command's output matches the reference
-- [ ] 5.3 After archive: sync the delta specs into `openspec/specs/` (`/opsx-sync`) and refresh the example site's self-traceability pages per the `update-example-site` skill, as AGENTS.md orders
+- [x] 5.3 The main specs were updated by `openspec archive` and the example site's self-traceability pages refreshed per the `update-example-site` skill, as AGENTS.md orders
 
 ## 6. Hand-off
 
