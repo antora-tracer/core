@@ -92,7 +92,7 @@ UC-001,UC-001,,,UC-001 — Team member writes traceable items in AsciiDoc,use_ca
 | Trigger | Team member opens an `.adoc` file in their editor to add or update a traceable item
 | Basic Flow |
 . Team member identifies a concept that needs to be traceable — a requirement, a design decision, a test specification, or a dependency
-. Team member determines the next available ID for the item's prefix using the CLI: `antora-tracer next-id --prefix <PREFIX> -i <path>`
+. Team member determines the next available ID for the item's prefix using the CLI: `antora-tracer next-id --prefix <PREFIX> <playbook>`
 . Team member assigns the concept to a role defined in the project's traceability domain model (requirement, design, test, etc.)
 . Team member writes the item using the `[#ID, item, role=...]` block macro with a description between `--` delimiters
 . Team member links the concept to related items already in the traceability graph using inline relationship macros (e.g., `addresses:REQ-001[]`)
@@ -184,7 +184,7 @@ UC-011,UC-011,,,UC-011 — Requirements Engineer writes a use case,use_case,,sel
 | Trigger | Requirements Engineer identifies a user workflow that needs to be documented as a use case
 | Basic Flow |
 . Requirements Engineer resolves the `use_case` authoring guidance with `antora-tracer role-guidance use_case` to obtain the item template
-. Requirements Engineer determines the next available ID with `antora-tracer next-id --prefix UC -i <path>`
+. Requirements Engineer determines the next available ID with `antora-tracer next-id --prefix UC <playbook>`
 . Requirements Engineer writes the use case item block (`[#UC-NNN, item, role=use_case, ...]`) following the Karl Wiegers template — actor, goal, preconditions, postconditions, main flow, and alternate flows
 . Requirements Engineer links the use case to the requirements it motivates with `leads_to:REQ-NNN[]` inline macros
 . Requirements Engineer includes `tracer:links[]` to render the relationship list
@@ -738,7 +738,7 @@ Merging is driven by the `reverse` declaration in `relations` (config).
 Source: openspec/specs/bidirectional-relationship-merge/spec.md
 
 tracer:links[]"""
-REQ-219,REQ-219,,,REQ-219 — Reverse-authored relationships are detected,requirement,,requirements.adoc,"""The system SHALL detect when a newly added relationship is authored with the reverse of an existing relationship's type — the existing edge goes from B to A with a type whose declared `reverse` equals the new edge's type.
+REQ-219,REQ-219,,,REQ-219 — Reverse-authored relationships are detected,requirement,approved,requirements.adoc,"""The system SHALL detect when a newly added relationship is authored with the reverse of an existing relationship's type — the existing edge goes from B to A with a type whose declared `reverse` equals the new edge's type.
 
 supersedes:REQ-129[]
 
@@ -1270,13 +1270,18 @@ The `requirements-engineering-max` preset ships business-goal authoring guidance
 Source: openspec/specs/role-guidance/spec.md
 
 tracer:links[]"""
-REQ-267,REQ-267,,,REQ-267 — Guidance resolves through the extends chain,requirement,,requirements.adoc,"""The `roleGuidance` section SHALL merge through the preset `extends` chain the same way `relations` does, with the more-derived config overriding the base.
+REQ-267,REQ-267,,,REQ-267 — Guidance resolves through the extends chain,requirement,,requirements.adoc,"""The `roleGuidance` section SHALL merge through the preset `extends` chain per role and per key, with the more-derived configuration overriding the base key by key, the way `roleMetadata` and `relations` merge.
+A key the more-derived configuration does not name SHALL keep the base value.
+An `idPrefix` declared as an empty string SHALL resolve to no `idPrefix`, clearing any inherited value; a `page` SHALL keep the value the more-derived configuration declares, and clearing it is not defined.
 
 Source: openspec/specs/role-guidance/spec.md
 
 tracer:links[]"""
 REQ-268,REQ-268,,,REQ-268 — CLI resolves and reports guidance,requirement,,requirements.adoc,"""The CLI SHALL provide a `role-guidance <role>` command that resolves the guidance through the `extends` chain and reports the resolved page path and `idPrefix`.
-The command SHALL accept `--json`, writing a single JSON object with the role, the page path, and the `idPrefix` when one exists; `--content` SHALL add the page body to that object, while the prose output stays the default without the flag.
+The command SHALL accept `--json`, and with it SHALL write a single JSON object to standard output containing the role, the resolved page path, the `idPrefix` when one exists, and the role's declared vocabulary (`roleMetadata.<role>`) when one exists; `--content` SHALL add the page body to that object.
+The vocabulary field SHALL be omitted when the role declares none, and the `idPrefix` field SHALL keep the same rule.
+Without `--json`, the command SHALL keep printing the prose `page:` and `idPrefix:` lines unchanged.
+A role that declares no `roleGuidance` entry anywhere in the chain SHALL be reported as having no guidance, whatever vocabulary it declares; the vocabulary of such a role SHALL be answered by `role-metadata`.
 
 Source: openspec/specs/role-guidance/spec.md
 
@@ -1289,6 +1294,18 @@ tracer:links[]"""
 REQ-270,REQ-270,,,"""REQ-270 — idPrefix is a fallback, not an authority""",requirement,,requirements.adoc,"""The `idPrefix` reported by the CLI SHALL be treated as advisory: it is a fallback for when the existing project content does not establish a convention, and it SHALL NOT override an established prefix.
 
 Source: openspec/specs/role-guidance/spec.md
+
+tracer:links[]"""
+REQ-461,REQ-461,,,REQ-461 — A role's vocabulary is declared in configuration,requirement,,requirements.adoc,"""The configuration SHALL accept a `roleMetadata` section mapping a role name to an object of vocabulary keys, each holding a scalar or a list of scalars. The section SHALL merge through the preset `extends` chain per role and per key, with the more-derived configuration overriding the base. A `roleMetadata` entry naming a role the configuration does not declare SHALL fail configuration loading, naming the role. An entry whose value is neither a scalar nor a list of scalars SHALL fail configuration loading, naming the role and the key.
+
+Source: openspec/specs/role-metadata/spec.md
+
+tracer:links[]"""
+REQ-460,REQ-460,,,REQ-460 — A role's vocabulary is reportable without guidance,requirement,,requirements.adoc,"""The CLI SHALL provide a `role-metadata <role>` command that resolves the named role's declared vocabulary through the preset `extends` chain and reports it, whether or not the role declares a guidance entry.
+The command SHALL accept `--json`, writing a single JSON object to standard output carrying the role and its declared vocabulary as `metadata`; the prose form SHALL write one `key: value` line per declared key, with a list value joined by `, `.
+A role that declares no vocabulary SHALL be reported as declaring none rather than as an error, and a role the configuration does not declare SHALL fail, naming the roles it declares.
+
+Source: openspec/specs/role-metadata/spec.md
 
 tracer:links[]"""
 REQ-343,REQ-343,,,REQ-343 — Architecture C4 diagrams use the modern C4 style,requirement,,requirements.adoc,"""The architecture documentation SHALL render its C4 context, container, and component diagrams with C4-PlantUML's `!NEW_C4_STYLE=1` setting enabled before the bundled C4 macros are loaded.
@@ -1375,6 +1392,21 @@ tracer:links[]"""
 REQ-274,REQ-274,,,REQ-274 — idAllocation config is validated,requirement,,requirements.adoc,"""An `idAllocation.endpoint` that is not a non-empty HTTP(S) URL SHALL cause configuration loading to fail.
 
 Source: openspec/specs/next-id/spec.md
+
+tracer:links[]"""
+REQ-468,REQ-468,,,REQ-468 — next-id accepts a playbook,requirement,,requirements.adoc,"""The `next-id` command SHALL accept an Antora playbook path as an alternative to `-i/--input`, and SHALL compute the next ID from the graph built from every component and repository the playbook aggregates.
+
+Source: openspec/specs/next-id-playbook-input/spec.md
+
+tracer:links[]"""
+REQ-469,REQ-469,,,REQ-469 — playbook and local input are mutually exclusive,requirement,,requirements.adoc,"""The command SHALL reject a playbook combined with `-i/--input`, and SHALL require one of the two when no allocator is configured.
+
+Source: openspec/specs/next-id-playbook-input/spec.md
+
+tracer:links[]"""
+REQ-470,REQ-470,,,REQ-470 — a component-scoped item counts toward the next ID,requirement,,requirements.adoc,"""`getNextId` SHALL derive the maximum from each item's identifier, not from the key under which the graph stores it, so an item harvested with component/version scope is counted.
+
+Source: openspec/specs/next-id-playbook-input/spec.md
 
 tracer:links[]"""
 REQ-280,REQ-280,,,REQ-280 — seed reports the next numeric ID per prefix,requirement,,requirements.adoc,"""The CLI SHALL provide a `seed` command that scans items and, for each ID prefix found, reports the numeric value one greater than the highest existing suffix.
@@ -1487,6 +1519,17 @@ REQ-408,REQ-408,,,REQ-408 — help documents both inputs,requirement,,requiremen
 Source: openspec/specs/cli-playbook-input/spec.md
 
 tracer:links[]"""
+REQ-471,REQ-471,,,REQ-471 — A playbook's configPath is used,requirement,,requirements.adoc,"""When a graph-building command is given an Antora playbook, and no explicit `--config` is supplied, the CLI SHALL load the configuration file the playbook's tracer extension declares via `configPath`, resolved relative to the playbook's directory, so the command reads the same roles and relations the site build does.
+
+Source: openspec/specs/cli-config-resolution/spec.md
+
+tracer:links[]"""
+REQ-472,REQ-472,,,"""REQ-472 — Explicit config wins, discovery and preset still fall back""",requirement,,requirements.adoc,"""An explicit `--config` SHALL take precedence over the playbook's `configPath`.
+When the playbook declares no `configPath`, the command SHALL keep its existing discovery and preset fallback unchanged.
+
+Source: openspec/specs/cli-config-resolution/spec.md
+
+tracer:links[]"""
 REQ-421,REQ-421,,,REQ-421 — every query subcommand accepts a snapshot,requirement,,requirements.adoc,"""Every `query` subcommand SHALL accept `--snapshot <path>` as an alternative to local input and to `--playbook`, and SHALL answer from the snapshot's items and relationships.
 
 Source: openspec/specs/query-snapshot-input/spec.md
@@ -1522,6 +1565,16 @@ tracer:links[]"""
 REQ-399,REQ-399,,,REQ-399 — Workflow validation rules are enforced,requirement,,requirements.adoc,"""The validation SHALL enforce the `validation.<role>.<status>.requiresRoles` rules declared in the configuration, for every consumer of the graph's validation — the CLI command and the Antora build alike. An item whose status matches a rule SHALL have a relationship, in either direction, to an item of each required role. Configuration loading SHALL reject a rule naming an undeclared role, since it could never be satisfied.
 
 Source: openspec/specs/cli-validate/spec.md
+
+tracer:links[]"""
+REQ-473,REQ-473,,,REQ-473 — A validation rule names the relation and the related item's vocabulary,requirement,,requirements.adoc,"""The configuration SHALL accept `requiresRelations` on `validation.<role>.<status>`, a list of entries each naming a `relation`, a `role`, and optionally an `attributes` object. For every item at that status, the rule SHALL be satisfied when at least one relation of that name exists whose other endpoint has the named role and whose attributes match every value the entry lists. Absent `attributes`, the related item's attributes SHALL NOT be matched against. A `requiresRelations` entry naming a relation type the configuration does not declare, or a role it does not declare, SHALL fail configuration loading, naming the rule and the offending name. An unmet rule SHALL be reported with the item's identifier, its role and status, and its source location.
+
+Source: openspec/specs/validation-metadata-gates/spec.md
+
+tracer:links[]"""
+REQ-474,REQ-474,,,REQ-474 — `requiresRoles` keeps its meaning beside the new rule,requirement,,requirements.adoc,"""A rule SHALL be able to declare `requiresRoles` and `requiresRelations` together, and each SHALL be evaluated independently. A status with no rule, or a rule declaring neither key, SHALL impose no gate. An item whose status declares no rule SHALL be unaffected by any gate.
+
+Source: openspec/specs/validation-metadata-gates/spec.md
 
 tracer:links[]"""
 REQ-355,REQ-355,,,REQ-355 — Draft requirement excluded from design matrix,requirement,draft,requirements.adoc,This draft requirement exists to demonstrate that the requirements-to-design matrix can exclude items whose status is draft.
@@ -1998,6 +2051,44 @@ tracer:links[]"""
 REQ-217,REQ-217,,,REQ-217 — CLI diff is read-only,requirement,,requirements.adoc,"""A `diff` CLI command SHALL scan two source paths, build two graphs, and print the delta without modifying any source file.
 
 Source: openspec/specs/graph-diff/spec.md
+
+tracer:links[]"""
+REQ-462,REQ-462,,,REQ-462 — The diff reports baselined items edited in place,requirement,,requirements.adoc,"""The `diff` command SHALL report, alongside the item and relationship delta, each item
+that was in a state named by `workflow.<role>.baselined` in the baseline graph, whose
+`content` or `title` differs in the current graph, and that no item supersedes in the
+current graph. The report SHALL name the item, its role, and the changed body fields.
+The projection SHALL be advisory: it SHALL NOT change the command's exit status, and a
+configuration that declares no `baselined` state SHALL yield no violations.
+
+Source: openspec/specs/graph-diff/spec.md
+
+tracer:links[]"""
+REQ-463,REQ-463,,,REQ-463 — A graph snapshot may stand in for the baseline sources,requirement,,requirements.adoc,"""The `diff` command SHALL accept a JSON graph snapshot as the baseline in place of a
+source directory, so a published artifact is comparable without a checkout. `--from`
+and `--baseline` SHALL be mutually exclusive, and exactly one of them SHALL be
+required.
+
+Source: openspec/specs/graph-diff/spec.md
+
+tracer:links[]"""
+REQ-464,REQ-464,,,REQ-464 — a baselined item's in-place edit is reported,requirement,,requirements.adoc,"""The CLI SHALL report an item as an in-place edit when it was in a `baselined` state in the baseline graph, its `content` or `title` differs in the current graph, and it is not superseded in the current graph. The report SHALL name the item and the changed fields.
+
+Source: openspec/specs/baselined-item-immutability/spec.md
+
+tracer:links[]"""
+REQ-465,REQ-465,,,REQ-465 — frozen states are declared per role,requirement,,requirements.adoc,"""The configuration SHALL accept a `baselined` list on a role's `workflow` entry, naming the states whose items are immutable. A role with no `workflow` entry, or a `workflow` without `baselined`, SHALL have no frozen states.
+
+Source: openspec/specs/baselined-item-immutability/spec.md
+
+tracer:links[]"""
+REQ-466,REQ-466,,,REQ-466 — the baseline may be a git tree or a snapshot,requirement,,requirements.adoc,"""The rule SHALL compare two graphs. The CLI SHALL accept either a baseline source directory or a stored JSON snapshot as the baseline, so a CI run without a git worktree can compare against a published snapshot.
+
+Source: openspec/specs/baselined-item-immutability/spec.md
+
+tracer:links[]"""
+REQ-467,REQ-467,,,REQ-467 — the report is advisory and carries the delta,requirement,,requirements.adoc,"""The rule SHALL NOT make the command exit non-zero, and SHALL NOT alter the structural validation of the graph. The violation report SHALL appear in the human output and, under `--json`, as a field of the diff document.
+
+Source: openspec/specs/baselined-item-immutability/spec.md
 
 tracer:links[]"""
 REQ-260,REQ-260,,,REQ-260 — Full cross-source graph is built without site output,requirement,,requirements.adoc,"""The tooling SHALL build the complete traceability graph for a playbook's aggregated content — spanning all content sources, components, and versions — without generating HTML, PDF, or DOCX output.
@@ -3071,8 +3162,8 @@ addresses:REQ-261[]
 addresses:REQ-262[]
 
 tracer:links[]"""
-ARC-047,ARC-047,,,ARC-047 — Role-based authoring guidance,design,,explanation/architecture.adoc,"""Per-role authoring guidance is config data, not hardcoded: the `roleGuidance` config section maps a role to an AsciiDoc `page` and an optional `idPrefix`, merging through the preset `extends` chain so a project can override a preset's page per role.
-The `role-guidance` CLI command resolves and reports the page and prefix, and the bundled `write-item` skill consumes it when authoring an item.
+ARC-047,ARC-047,,,ARC-047 — Role-based authoring guidance,design,,explanation/architecture.adoc,"""Per-role authoring guidance is config data, not hardcoded: the `roleGuidance` config section maps a role to an AsciiDoc `page` and an optional `idPrefix`, merging through the preset `extends` chain per role and per key, so a project overrides only the key it declares and an empty `idPrefix` clears an inherited one.
+The `role-guidance` CLI command resolves and reports the page and prefix, `role-metadata` reports the role's declared vocabulary whether or not it has guidance, and the bundled `write-item` skill consumes both when authoring an item.
 At build time, `resolveGuidanceEntries()` renders each resolved page to HTML and registers it as `traceability/guidance/<role>.html` in the content catalog (same attachment mechanism as matrices), so guidance renders in the consuming site without the project copying pages into its own content sources.
 
 tracer:links[]"""
@@ -3270,8 +3361,9 @@ validation (`validate`), authoring lint (`lint`), Neo4j export (`export neo4j`),
 allocator seed export (`seed`),
 graph querying (`query`), supersession inspection (`supersession`),
 graph diffing (`diff`, `diff-graphs`), site-graph harvest (`site-graph`),
-item lifecycle management (`archive`, `remove`), and capability introspection
-(`schema`, which dumps the registered tree as JSON).
+item lifecycle management (`archive`, `remove`), authoring guidance
+(`role-guidance`), role vocabulary (`role-metadata`), and capability
+introspection (`schema`, which dumps the registered tree as JSON).
 Global `--config`, `--preset`, and `--dry-run` flags apply to all commands; `--dry-run` makes every writing command report what it would do and change nothing.
 The CLI
 operates standalone — it does not require an Antora build pipeline.
@@ -3920,11 +4012,13 @@ tracer:links[]"""
 TST-018,TST-018,,,TST-018 — Role Guidance Tests,test,,self-traceability/test-plan.adoc,"""Test file: `test/role-guidance.test.ts`
 
 Tests `roleGuidance` config resolution via `ConfigLoader`: preset default guidance, project override per role, extends-chain merging, and the no-guidance case for a role without an entry.
+Against the built CLI it also asserts that a role declaring vocabulary but no guidance is reported as having no guidance rather than being answered with its vocabulary.
 
 verifies:REQ-265[]
 verifies:REQ-266[]
 verifies:REQ-267[]
 verifies:REQ-268[]
+verifies:REQ-460[]
 
 tracer:links[]"""
 TST-019,TST-019,,,TST-019 — ID Allocation Server Tests,test,,self-traceability/test-plan.adoc,"""Test file: `id-server/test/server.test.ts`
@@ -4138,6 +4232,21 @@ verifies:REQ-455[]
 verifies:REQ-456[]
 verifies:REQ-457[]
 verifies:REQ-458[]
+
+tracer:links[]"""
+TST-039,TST-039,,,TST-039 — Role Metadata Command Tests,test,,self-traceability/test-plan.adoc,"""Test file: `test/role-metadata.test.ts`
+
+Tests the `role-metadata <role>` report from the built CLI: the JSON object for a role that declares a scalar and a list, the same vocabulary reported for a role that declares no guidance anywhere in the chain where the guidance command fails, the prose form's one `key: value` line per key with a list comma-joined, the omitted `metadata` field and empty output for a declared role that declares none, the failure naming the declared roles for an undeclared one, and the resolved value for a role the configuration declares directly.
+
+verifies:REQ-460[]
+verifies:REQ-268[]
+
+tracer:links[]"""
+TST-040,TST-040,,,TST-040 — Role Guidance Merge Tests,test,,self-traceability/test-plan.adoc,"""Test file: `test/config-role-guidance-merge.test.ts`
+
+Tests `roleGuidance` merging through the `extends` chain in `ConfigLoader`: an entry declaring only the page keeps the base's `idPrefix`, one declaring only the `idPrefix` keeps the base's page, an empty `idPrefix` clears an inherited one, a project entry for one role leaves the base's other roles equal to the base, and a project extending `requirements-engineering` keeps that preset's `REQ` prefix when it overrides the page alone.
+
+verifies:REQ-267[]
 
 tracer:links[]"""
 PRQ-001,PRQ-001,,,PRQ-001 — CI workflows trigger on push and PR,process_requirement,,self-traceability/delivery-process.adoc,"""The GitHub Actions CI workflow SHALL trigger on every push to `main` and every pull request.

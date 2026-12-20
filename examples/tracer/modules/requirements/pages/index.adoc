@@ -1060,6 +1060,15 @@ tracer:links[]
 
 === Role Metadata
 
+[#REQ-461, item, role=requirement, title="A role's vocabulary is declared in configuration"]
+--
+The configuration SHALL accept a `roleMetadata` section mapping a role name to an object of vocabulary keys, each holding a scalar or a list of scalars. The section SHALL merge through the preset `extends` chain per role and per key, with the more-derived configuration overriding the base. A `roleMetadata` entry naming a role the configuration does not declare SHALL fail configuration loading, naming the role. An entry whose value is neither a scalar nor a list of scalars SHALL fail configuration loading, naming the role and the key.
+
+Source: openspec/specs/role-metadata/spec.md
+
+tracer:links[]
+--
+
 [#REQ-460, item, role=requirement, title="A role's vocabulary is reportable without guidance"]
 --
 The CLI SHALL provide a `role-metadata <role>` command that resolves the named role's declared vocabulary through the preset `extends` chain and reports it, whether or not the role declares a guidance entry.
@@ -1218,6 +1227,33 @@ tracer:links[]
 An `idAllocation.endpoint` that is not a non-empty HTTP(S) URL SHALL cause configuration loading to fail.
 
 Source: openspec/specs/next-id/spec.md
+
+tracer:links[]
+--
+
+[#REQ-468, item, role=requirement, title="next-id accepts a playbook"]
+--
+The `next-id` command SHALL accept an Antora playbook path as an alternative to `-i/--input`, and SHALL compute the next ID from the graph built from every component and repository the playbook aggregates.
+
+Source: openspec/specs/next-id-playbook-input/spec.md
+
+tracer:links[]
+--
+
+[#REQ-469, item, role=requirement, title="playbook and local input are mutually exclusive"]
+--
+The command SHALL reject a playbook combined with `-i/--input`, and SHALL require one of the two when no allocator is configured.
+
+Source: openspec/specs/next-id-playbook-input/spec.md
+
+tracer:links[]
+--
+
+[#REQ-470, item, role=requirement, title="a component-scoped item counts toward the next ID"]
+--
+`getNextId` SHALL derive the maximum from each item's identifier, not from the key under which the graph stores it, so an item harvested with component/version scope is counted.
+
+Source: openspec/specs/next-id-playbook-input/spec.md
 
 tracer:links[]
 --
@@ -1416,6 +1452,25 @@ Source: openspec/specs/cli-playbook-input/spec.md
 tracer:links[]
 --
 
+[#REQ-471, item, role=requirement, title="A playbook's configPath is used"]
+--
+When a graph-building command is given an Antora playbook, and no explicit `--config` is supplied, the CLI SHALL load the configuration file the playbook's tracer extension declares via `configPath`, resolved relative to the playbook's directory, so the command reads the same roles and relations the site build does.
+
+Source: openspec/specs/cli-config-resolution/spec.md
+
+tracer:links[]
+--
+
+[#REQ-472, item, role=requirement, title="Explicit config wins, discovery and preset still fall back"]
+--
+An explicit `--config` SHALL take precedence over the playbook's `configPath`.
+When the playbook declares no `configPath`, the command SHALL keep its existing discovery and preset fallback unchanged.
+
+Source: openspec/specs/cli-config-resolution/spec.md
+
+tracer:links[]
+--
+
 [#REQ-421, item, role=requirement, title="every query subcommand accepts a snapshot"]
 --
 Every `query` subcommand SHALL accept `--snapshot <path>` as an alternative to local input and to `--playbook`, and SHALL answer from the snapshot's items and relationships.
@@ -1482,6 +1537,24 @@ Source: openspec/specs/cli-validate/spec.md
 tracer:links[]
 --
 
+
+[#REQ-473, item, role=requirement, title="A validation rule names the relation and the related item's vocabulary"]
+--
+The configuration SHALL accept `requiresRelations` on `validation.<role>.<status>`, a list of entries each naming a `relation`, a `role`, and optionally an `attributes` object. For every item at that status, the rule SHALL be satisfied when at least one relation of that name exists whose other endpoint has the named role and whose attributes match every value the entry lists. Absent `attributes`, the related item's attributes SHALL NOT be matched against. A `requiresRelations` entry naming a relation type the configuration does not declare, or a role it does not declare, SHALL fail configuration loading, naming the rule and the offending name. An unmet rule SHALL be reported with the item's identifier, its role and status, and its source location.
+
+Source: openspec/specs/validation-metadata-gates/spec.md
+
+tracer:links[]
+--
+
+[#REQ-474, item, role=requirement, title="`requiresRoles` keeps its meaning beside the new rule"]
+--
+A rule SHALL be able to declare `requiresRoles` and `requiresRelations` together, and each SHALL be evaluated independently. A status with no rule, or a rule declaring neither key, SHALL impose no gate. An item whose status declares no rule SHALL be unaffected by any gate.
+
+Source: openspec/specs/validation-metadata-gates/spec.md
+
+tracer:links[]
+--
 
 [#REQ-355, item, role=requirement, status=draft, title="Draft requirement excluded from design matrix"]
 --
@@ -2336,6 +2409,70 @@ tracer:links[]
 A `diff` CLI command SHALL scan two source paths, build two graphs, and print the delta without modifying any source file.
 
 Source: openspec/specs/graph-diff/spec.md
+
+tracer:links[]
+--
+
+[#REQ-462, item, role=requirement, title="The diff reports baselined items edited in place"]
+--
+The `diff` command SHALL report, alongside the item and relationship delta, each item
+that was in a state named by `workflow.<role>.baselined` in the baseline graph, whose
+`content` or `title` differs in the current graph, and that no item supersedes in the
+current graph. The report SHALL name the item, its role, and the changed body fields.
+The projection SHALL be advisory: it SHALL NOT change the command's exit status, and a
+configuration that declares no `baselined` state SHALL yield no violations.
+
+Source: openspec/specs/graph-diff/spec.md
+
+tracer:links[]
+--
+
+[#REQ-463, item, role=requirement, title="A graph snapshot may stand in for the baseline sources"]
+--
+The `diff` command SHALL accept a JSON graph snapshot as the baseline in place of a
+source directory, so a published artifact is comparable without a checkout. `--from`
+and `--baseline` SHALL be mutually exclusive, and exactly one of them SHALL be
+required.
+
+Source: openspec/specs/graph-diff/spec.md
+
+tracer:links[]
+--
+
+=== Baselined Item Immutability
+
+[#REQ-464, item, role=requirement, title="a baselined item's in-place edit is reported"]
+--
+The CLI SHALL report an item as an in-place edit when it was in a `baselined` state in the baseline graph, its `content` or `title` differs in the current graph, and it is not superseded in the current graph. The report SHALL name the item and the changed fields.
+
+Source: openspec/specs/baselined-item-immutability/spec.md
+
+tracer:links[]
+--
+
+[#REQ-465, item, role=requirement, title="frozen states are declared per role"]
+--
+The configuration SHALL accept a `baselined` list on a role's `workflow` entry, naming the states whose items are immutable. A role with no `workflow` entry, or a `workflow` without `baselined`, SHALL have no frozen states.
+
+Source: openspec/specs/baselined-item-immutability/spec.md
+
+tracer:links[]
+--
+
+[#REQ-466, item, role=requirement, title="the baseline may be a git tree or a snapshot"]
+--
+The rule SHALL compare two graphs. The CLI SHALL accept either a baseline source directory or a stored JSON snapshot as the baseline, so a CI run without a git worktree can compare against a published snapshot.
+
+Source: openspec/specs/baselined-item-immutability/spec.md
+
+tracer:links[]
+--
+
+[#REQ-467, item, role=requirement, title="the report is advisory and carries the delta"]
+--
+The rule SHALL NOT make the command exit non-zero, and SHALL NOT alter the structural validation of the graph. The violation report SHALL appear in the human output and, under `--json`, as a field of the diff document.
+
+Source: openspec/specs/baselined-item-immutability/spec.md
 
 tracer:links[]
 --
