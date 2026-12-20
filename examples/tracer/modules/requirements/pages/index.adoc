@@ -1018,7 +1018,9 @@ tracer:links[]
 
 [#REQ-267, item, role=requirement, title="Guidance resolves through the extends chain"]
 --
-The `roleGuidance` section SHALL merge through the preset `extends` chain the same way `relations` does, with the more-derived config overriding the base.
+The `roleGuidance` section SHALL merge through the preset `extends` chain per role and per key, with the more-derived configuration overriding the base key by key, the way `roleMetadata` and `relations` merge.
+A key the more-derived configuration does not name SHALL keep the base value.
+An `idPrefix` declared as an empty string SHALL resolve to no `idPrefix`, clearing any inherited value; a `page` SHALL keep the value the more-derived configuration declares, and clearing it is not defined.
 
 Source: openspec/specs/role-guidance/spec.md
 
@@ -1028,7 +1030,10 @@ tracer:links[]
 [#REQ-268, item, role=requirement, title="CLI resolves and reports guidance"]
 --
 The CLI SHALL provide a `role-guidance <role>` command that resolves the guidance through the `extends` chain and reports the resolved page path and `idPrefix`.
-The command SHALL accept `--json`, writing a single JSON object with the role, the page path, and the `idPrefix` when one exists; `--content` SHALL add the page body to that object, while the prose output stays the default without the flag.
+The command SHALL accept `--json`, and with it SHALL write a single JSON object to standard output containing the role, the resolved page path, the `idPrefix` when one exists, and the role's declared vocabulary (`roleMetadata.<role>`) when one exists; `--content` SHALL add the page body to that object.
+The vocabulary field SHALL be omitted when the role declares none, and the `idPrefix` field SHALL keep the same rule.
+Without `--json`, the command SHALL keep printing the prose `page:` and `idPrefix:` lines unchanged.
+A role that declares no `roleGuidance` entry anywhere in the chain SHALL be reported as having no guidance, whatever vocabulary it declares; the vocabulary of such a role SHALL be answered by `role-metadata`.
 
 Source: openspec/specs/role-guidance/spec.md
 
@@ -1049,6 +1054,19 @@ tracer:links[]
 The `idPrefix` reported by the CLI SHALL be treated as advisory: it is a fallback for when the existing project content does not establish a convention, and it SHALL NOT override an established prefix.
 
 Source: openspec/specs/role-guidance/spec.md
+
+tracer:links[]
+--
+
+=== Role Metadata
+
+[#REQ-460, item, role=requirement, title="A role's vocabulary is reportable without guidance"]
+--
+The CLI SHALL provide a `role-metadata <role>` command that resolves the named role's declared vocabulary through the preset `extends` chain and reports it, whether or not the role declares a guidance entry.
+The command SHALL accept `--json`, writing a single JSON object to standard output carrying the role and its declared vocabulary as `metadata`; the prose form SHALL write one `key: value` line per declared key, with a list value joined by `, `.
+A role that declares no vocabulary SHALL be reported as declaring none rather than as an error, and a role the configuration does not declare SHALL fail, naming the roles it declares.
+
+Source: openspec/specs/role-metadata/spec.md
 
 tracer:links[]
 --

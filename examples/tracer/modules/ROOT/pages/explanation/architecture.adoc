@@ -330,8 +330,8 @@ tracer:links[]
 
 [#ARC-047, item, role=design, title="Role-based authoring guidance", addresses="REQ-265, REQ-266, REQ-267, REQ-268, REQ-269, REQ-270"]
 --
-Per-role authoring guidance is config data, not hardcoded: the `roleGuidance` config section maps a role to an AsciiDoc `page` and an optional `idPrefix`, merging through the preset `extends` chain so a project can override a preset's page per role.
-The `role-guidance` CLI command resolves and reports the page and prefix, and the bundled `write-item` skill consumes it when authoring an item.
+Per-role authoring guidance is config data, not hardcoded: the `roleGuidance` config section maps a role to an AsciiDoc `page` and an optional `idPrefix`, merging through the preset `extends` chain per role and per key, so a project overrides only the key it declares and an empty `idPrefix` clears an inherited one.
+The `role-guidance` CLI command resolves and reports the page and prefix, `role-metadata` reports the role's declared vocabulary whether or not it has guidance, and the bundled `write-item` skill consumes both when authoring an item.
 At build time, `resolveGuidanceEntries()` renders each resolved page to HTML and registers it as `traceability/guidance/<role>.html` in the content catalog (same attachment mechanism as matrices), so guidance renders in the consuming site without the project copying pages into its own content sources.
 
 tracer:links[]
@@ -611,8 +611,9 @@ validation (`validate`), authoring lint (`lint`), Neo4j export (`export neo4j`),
 allocator seed export (`seed`),
 graph querying (`query`), supersession inspection (`supersession`),
 graph diffing (`diff`, `diff-graphs`), site-graph harvest (`site-graph`),
-item lifecycle management (`archive`, `remove`), and capability introspection
-(`schema`, which dumps the registered tree as JSON).
+item lifecycle management (`archive`, `remove`), authoring guidance
+(`role-guidance`), role vocabulary (`role-metadata`), and capability
+introspection (`schema`, which dumps the registered tree as JSON).
 Global `--config`, `--preset`, and `--dry-run` flags apply to all commands; `--dry-run` makes every writing command report what it would do and change nothing.
 The CLI
 operates standalone — it does not require an Antora build pipeline.

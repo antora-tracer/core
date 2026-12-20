@@ -375,11 +375,13 @@ tracer:links[]
 Test file: `test/role-guidance.test.ts`
 
 Tests `roleGuidance` config resolution via `ConfigLoader`: preset default guidance, project override per role, extends-chain merging, and the no-guidance case for a role without an entry.
+Against the built CLI it also asserts that a role declaring vocabulary but no guidance is reported as having no guidance rather than being answered with its vocabulary.
 
 verifies:REQ-265[]
 verifies:REQ-266[]
 verifies:REQ-267[]
 verifies:REQ-268[]
+verifies:REQ-460[]
 
 tracer:links[]
 --
@@ -673,6 +675,29 @@ verifies:REQ-455[]
 verifies:REQ-456[]
 verifies:REQ-457[]
 verifies:REQ-458[]
+
+tracer:links[]
+--
+
+[#TST-039, item, role=test, title="Role Metadata Command Tests"]
+--
+Test file: `test/role-metadata.test.ts`
+
+Tests the `role-metadata <role>` report from the built CLI: the JSON object for a role that declares a scalar and a list, the same vocabulary reported for a role that declares no guidance anywhere in the chain where the guidance command fails, the prose form's one `key: value` line per key with a list comma-joined, the omitted `metadata` field and empty output for a declared role that declares none, the failure naming the declared roles for an undeclared one, and the resolved value for a role the configuration declares directly.
+
+verifies:REQ-460[]
+verifies:REQ-268[]
+
+tracer:links[]
+--
+
+[#TST-040, item, role=test, title="Role Guidance Merge Tests"]
+--
+Test file: `test/config-role-guidance-merge.test.ts`
+
+Tests `roleGuidance` merging through the `extends` chain in `ConfigLoader`: an entry declaring only the page keeps the base's `idPrefix`, one declaring only the `idPrefix` keeps the base's page, an empty `idPrefix` clears an inherited one, a project entry for one role leaves the base's other roles equal to the base, and a project extending `requirements-engineering` keeps that preset's `REQ` prefix when it overrides the page alone.
+
+verifies:REQ-267[]
 
 tracer:links[]
 --
