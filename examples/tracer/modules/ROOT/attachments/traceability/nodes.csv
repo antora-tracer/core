@@ -4305,6 +4305,27 @@ Tests the `roleMetadata` section in `ConfigLoader`: a declared list value and a 
 verifies:REQ-461[]
 
 tracer:links[]"""
+TST-044,TST-044,,,TST-044 — Matrix Row Filter Tests,test,,self-traceability/test-plan.adoc,"""Test file: `test/row-filter.test.ts`
+
+Tests `compileRowFilter`: selection by status and by status inequality, selection by tag membership and by tag negation combined with an attribute predicate in parentheses, attribute equality and inequality, the absent-attribute semantics (equality does not match, inequality does), an attribute key containing a hyphen, an attribute predicate combined with a status predicate, and the rejections — a key no operator follows (naming the position), an expression the tokenizer cannot read, an unquoted value, and an empty expression.
+
+verifies:REQ-371[]
+
+tracer:links[]"""
+TST-045,TST-045,,,TST-045 — Implicit Supersession Tests,test,,self-traceability/test-plan.adoc,"""Test file: `test/implicit-supersession.test.ts`
+
+Tests the implicit same-role `supersedes`/`superseded_by` pair in `ConfigLoader`: a role with no `workflow` entry may supersede itself, a role whose workflow declares the `superseded` state likewise, and a role whose workflow omits that state may not; the pair stays same-role; `getAllowedRelations` and the declared relation types list the implicit pair, and omit it when every role opted out; authoring `superseded_by` canonicalizes to `supersedes` with flipped endpoints while an opted-out role is not canonicalized; an explicit declaration keeps working alongside the implicit pair; and the inverse resolves except when every role opted out.
+
+No requirement in `openspec/specs/` states this behaviour, so the item carries no `verifies:` link.
+
+tracer:links[]"""
+TST-046,TST-046,,,TST-046 — Supersession Inherited Check Tests,test,,self-traceability/test-plan.adoc,"""Test file: `test/supersession-inherited.test.ts`
+
+Tests `supersession check --inherited` from the built CLI: an edge a successor carries is marked inherited, a link no successor carries is flagged as requiring a decision, a live item pointing at the superseded one is classified as a decision, `--json` emits the verdict together with the carriers, and the unclassified output is unchanged when the flag is absent.
+
+No requirement in `openspec/specs/` states this behaviour, so the item carries no `verifies:` link.
+
+tracer:links[]"""
 PRQ-001,PRQ-001,,,PRQ-001 — CI workflows trigger on push and PR,process_requirement,,self-traceability/delivery-process.adoc,"""The GitHub Actions CI workflow SHALL trigger on every push to `main` and every pull request.
 The workflow SHALL run on the latest Ubuntu runner and SHALL execute `npm ci`, `npm run build`, `npm test`, and `npm run lint` in sequence.
 
