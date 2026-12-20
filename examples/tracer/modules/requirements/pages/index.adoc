@@ -2261,6 +2261,55 @@ Source: openspec/specs/traceable-item-supersession/spec.md
 tracer:links[]
 --
 
+[#REQ-477, item, role=requirement, title="Supersession is implicit and same-role, withdrawn by the workflow"]
+--
+The `supersedes` and `superseded_by` relation types SHALL be available to every declared role without a `relations` entry, and SHALL connect items of the same role only.
+A role SHALL withdraw from the pair when its `workflow` entry declares states and `superseded` is not among them; a role with no `workflow` entry, or a `workflow` that declares no states, SHALL keep the pair.
+
+supersedes:REQ-475[]
+
+Source: openspec/specs/traceable-item-supersession/spec.md
+
+tracer:links[]
+--
+
+[#REQ-478, item, role=requirement, title="The implicit pair counts as a declared relation type and canonicalizes to the primary edge"]
+--
+The pair SHALL count as a declared relation type while at least one declared role admits it: `supersedes` and `superseded_by` SHALL resolve as each other's inverse, and both names SHALL count as declared when a configured reference is checked against the declared set.
+Authoring `superseded_by` SHALL store the canonical `supersedes` edge with flipped endpoints, as a declared reverse name canonicalizes to its primary; a role that has withdrawn SHALL NOT canonicalize.
+
+supersedes:REQ-475[]
+
+Source: openspec/specs/traceable-item-supersession/spec.md
+
+tracer:links[]
+--
+
+[#REQ-479, item, role=requirement, title="The supersession check classifies each link by its carrier"]
+--
+When a supersession check is requested with `--inherited`, the CLI SHALL classify each functional link of the superseded item by its relation type and its other endpoint, and SHALL NOT depend on which endpoint the relationship stores as its source.
+A link SHALL count as inherited, naming the successors that carry it, when at least one successor holds a relationship of the same type to that same other endpoint; otherwise it SHALL be classified as requiring a decision.
+
+supersedes:REQ-476[]
+
+Source: openspec/specs/traceable-item-supersession/spec.md
+
+tracer:links[]
+--
+
+[#REQ-480, item, role=requirement, title="The classification report names each verdict and its carriers"]
+--
+The human output SHALL present the verdict and the carrying successors for each link and SHALL report how many links require a decision.
+With `--json`, the document SHALL carry the classification as an `inherited` array whose entries name the item that still points at the superseded one, the relation type, the verdict, and the carriers.
+Without `--inherited`, the command SHALL report the functional links as it did before the flag existed.
+
+supersedes:REQ-476[]
+
+Source: openspec/specs/traceable-item-supersession/spec.md
+
+tracer:links[]
+--
+
 === Supersession Overview
 
 [#REQ-229, item, role=requirement, title="Overview page generation is opt-in and configurable"]

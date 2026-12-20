@@ -129,6 +129,10 @@ REQ-250-supersedes-REQ-040,REQ-250,REQ-040,REQ-250,REQ-040,supersedes,requiremen
 REQ-223-supersedes-REQ-174,REQ-223,REQ-174,REQ-223,REQ-174,supersedes,requirements.adoc,false
 REQ-224-supersedes-REQ-174,REQ-224,REQ-174,REQ-224,REQ-174,supersedes,requirements.adoc,false
 REQ-284-depends_on-REQ-276,REQ-284,REQ-276,REQ-284,REQ-276,depends_on,requirements.adoc,false
+REQ-477-supersedes-REQ-475,REQ-477,REQ-475,REQ-477,REQ-475,supersedes,requirements.adoc,false
+REQ-478-supersedes-REQ-475,REQ-478,REQ-475,REQ-478,REQ-475,supersedes,requirements.adoc,false
+REQ-479-supersedes-REQ-476,REQ-479,REQ-476,REQ-479,REQ-476,supersedes,requirements.adoc,false
+REQ-480-supersedes-REQ-476,REQ-480,REQ-476,REQ-480,REQ-476,supersedes,requirements.adoc,false
 REQ-225-supersedes-REQ-215,REQ-225,REQ-215,REQ-225,REQ-215,supersedes,requirements.adoc,false
 REQ-226-supersedes-REQ-215,REQ-226,REQ-215,REQ-226,REQ-215,supersedes,requirements.adoc,false
 QA-057-characterized_by-QS-004,QA-057,QS-004,QA-057,QS-004,characterized_by,requirements.adoc,false
@@ -256,8 +260,10 @@ ARC-039-addresses-REQ-208,ARC-039,REQ-208,ARC-039,REQ-208,addresses,explanation/
 ARC-039-addresses-REQ-209,ARC-039,REQ-209,ARC-039,REQ-209,addresses,explanation/architecture.adoc,false
 ARC-039-addresses-REQ-210,ARC-039,REQ-210,ARC-039,REQ-210,addresses,explanation/architecture.adoc,false
 ARC-039-addresses-REQ-211,ARC-039,REQ-211,ARC-039,REQ-211,addresses,explanation/architecture.adoc,false
-ARC-039-addresses-REQ-475,ARC-039,REQ-475,ARC-039,REQ-475,addresses,explanation/architecture.adoc,false
-ARC-039-addresses-REQ-476,ARC-039,REQ-476,ARC-039,REQ-476,addresses,explanation/architecture.adoc,false
+ARC-039-addresses-REQ-477,ARC-039,REQ-477,ARC-039,REQ-477,addresses,explanation/architecture.adoc,false
+ARC-039-addresses-REQ-478,ARC-039,REQ-478,ARC-039,REQ-478,addresses,explanation/architecture.adoc,false
+ARC-039-addresses-REQ-479,ARC-039,REQ-479,ARC-039,REQ-479,addresses,explanation/architecture.adoc,false
+ARC-039-addresses-REQ-480,ARC-039,REQ-480,ARC-039,REQ-480,addresses,explanation/architecture.adoc,false
 ARC-046-addresses-REQ-260,ARC-046,REQ-260,ARC-046,REQ-260,addresses,explanation/architecture.adoc,false
 ARC-046-addresses-REQ-261,ARC-046,REQ-261,ARC-046,REQ-261,addresses,explanation/architecture.adoc,false
 ARC-046-addresses-REQ-262,ARC-046,REQ-262,ARC-046,REQ-262,addresses,explanation/architecture.adoc,false
@@ -619,8 +625,10 @@ TST-042-verifies-REQ-473,TST-042,REQ-473,TST-042,REQ-473,verifies,self-traceabil
 TST-042-verifies-REQ-474,TST-042,REQ-474,TST-042,REQ-474,verifies,self-traceability/test-plan.adoc,false
 TST-043-verifies-REQ-461,TST-043,REQ-461,TST-043,REQ-461,verifies,self-traceability/test-plan.adoc,false
 TST-044-verifies-REQ-371,TST-044,REQ-371,TST-044,REQ-371,verifies,self-traceability/test-plan.adoc,false
-TST-045-verifies-REQ-475,TST-045,REQ-475,TST-045,REQ-475,verifies,self-traceability/test-plan.adoc,false
-TST-046-verifies-REQ-476,TST-046,REQ-476,TST-046,REQ-476,verifies,self-traceability/test-plan.adoc,false
+TST-045-verifies-REQ-477,TST-045,REQ-477,TST-045,REQ-477,verifies,self-traceability/test-plan.adoc,false
+TST-045-verifies-REQ-478,TST-045,REQ-478,TST-045,REQ-478,verifies,self-traceability/test-plan.adoc,false
+TST-046-verifies-REQ-479,TST-046,REQ-479,TST-046,REQ-479,verifies,self-traceability/test-plan.adoc,false
+TST-046-verifies-REQ-480,TST-046,REQ-480,TST-046,REQ-480,verifies,self-traceability/test-plan.adoc,false
 PRQ-001-considered_by-ARC-031,PRQ-001,ARC-031,PRQ-001,ARC-031,considered_by,self-traceability/delivery-process.adoc,false
 PRQ-002-validates-REQ-087,PRQ-002,REQ-087,PRQ-002,REQ-087,validates,self-traceability/delivery-process.adoc,false
 PRQ-002-validates-REQ-088,PRQ-002,REQ-088,PRQ-002,REQ-088,validates,self-traceability/delivery-process.adoc,false

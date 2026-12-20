@@ -287,6 +287,7 @@ Self-supersession, duplicate links, and cycles are validation errors; a function
 Current matrices omit superseded items via `getCurrentItemsByRole()`.
 The `supersedes`/`superseded_by` pair is implicit: it is available to every role, same-role only, with no `relations` entry, and a role withdraws by declaring a workflow whose states exclude `superseded` — so the pair counts among the declared relation types while any role admits it, and `superseded_by` canonicalizes to `supersedes` with flipped endpoints.
 The supersession check classifies each functional link of a superseded item with `--inherited`: a link a successor carries under the same relation type to the same other endpoint is inherited, and one no successor carries requires a decision.
+The report names each verdict with its carriers, in the human table and in the `--json` array.
 See xref:explanation/adr/0009-supersede-not-mutate.adoc[ADR-009].
 
 addresses:REQ-201[]
@@ -300,8 +301,10 @@ addresses:REQ-208[]
 addresses:REQ-209[]
 addresses:REQ-210[]
 addresses:REQ-211[]
-addresses:REQ-475[]
-addresses:REQ-476[]
+addresses:REQ-477[]
+addresses:REQ-478[]
+addresses:REQ-479[]
+addresses:REQ-480[]
 
 tracer:links[]
 --
