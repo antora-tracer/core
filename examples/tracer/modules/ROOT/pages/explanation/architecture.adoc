@@ -285,6 +285,8 @@ A traceable item is superseded rather than mutated: the successor declares a `su
 `TraceabilityGraph.isSuperseded()` and `getSuccessors()` answer the direct questions, and splits (several successors) and merges (several predecessors) are first-class.
 Self-supersession, duplicate links, and cycles are validation errors; a functional link to a superseded item is an advisory `stale_link` warning.
 Current matrices omit superseded items via `getCurrentItemsByRole()`.
+The `supersedes`/`superseded_by` pair is implicit: it is available to every role, same-role only, with no `relations` entry, and a role withdraws by declaring a workflow whose states exclude `superseded` — so the pair counts among the declared relation types while any role admits it, and `superseded_by` canonicalizes to `supersedes` with flipped endpoints.
+The supersession check classifies each functional link of a superseded item with `--inherited`: a link a successor carries under the same relation type to the same other endpoint is inherited, and one no successor carries requires a decision.
 See xref:explanation/adr/0009-supersede-not-mutate.adoc[ADR-009].
 
 addresses:REQ-201[]
@@ -298,6 +300,8 @@ addresses:REQ-208[]
 addresses:REQ-209[]
 addresses:REQ-210[]
 addresses:REQ-211[]
+addresses:REQ-475[]
+addresses:REQ-476[]
 
 tracer:links[]
 --

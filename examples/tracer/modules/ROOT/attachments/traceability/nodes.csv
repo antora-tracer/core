@@ -1955,6 +1955,24 @@ REQ-234,REQ-234,,,REQ-234 — Dangling history links are advisory,requirement,,r
 Source: openspec/specs/traceable-item-supersession/spec.md
 
 tracer:links[]"""
+REQ-475,REQ-475,,,REQ-475 — Supersession is implicit for every role that admits the superseded state,requirement,,requirements.adoc,"""The `supersedes` and `superseded_by` relation types SHALL be available to every declared role without a `relations` entry, and SHALL connect items of the same role only.
+A role SHALL withdraw from the pair when its `workflow` entry declares states and `superseded` is not among them; a role with no `workflow` entry, or a `workflow` that declares no states, SHALL keep the pair.
+The pair SHALL count among the configuration's relation types for as long as at least one declared role admits it: `supersedes` and `superseded_by` SHALL resolve as each other's inverse, and both names SHALL count as declared when a configured reference is compared against the declared set.
+Authoring `superseded_by` SHALL store the canonical `supersedes` edge with its endpoints flipped, as a declared reverse name canonicalizes to its primary; a role that has withdrawn SHALL NOT canonicalize.
+
+Source: openspec/specs/traceable-item-supersession/spec.md
+
+tracer:links[]"""
+REQ-476,REQ-476,,,REQ-476 — The supersession check classifies inherited links,requirement,,requirements.adoc,"""When a supersession check is requested with `--inherited`, the CLI SHALL classify every functional link of the superseded item by whether a successor already carries the same relationship.
+A link SHALL be classified as inherited, naming the successors that carry it, when at least one successor holds a relationship of the same type to the same other endpoint; otherwise it SHALL be classified as requiring a decision.
+The classification SHALL identify a link by its relation type and its other endpoint, and SHALL NOT depend on which endpoint the relationship stores as its source.
+The human output SHALL present the verdict and the carrying successors for each link and SHALL report how many links require a decision.
+With `--json`, the document SHALL carry the classification as an `inherited` array whose entries name the item that still points at the superseded one, the relation type, the verdict, and the carriers.
+Without `--inherited`, the command SHALL report the functional links as it did before the flag existed.
+
+Source: openspec/specs/traceable-item-supersession/spec.md
+
+tracer:links[]"""
 REQ-229,REQ-229,,,REQ-229 — Overview page generation is opt-in and configurable,requirement,,requirements.adoc,"""When `generateOverview` is enabled, the system SHALL register the overview as a content-catalog attachment at the configured `overviewTarget` (default `traceability/overview.html`), reporting supersession statistics and dangling references.
 
 Source: openspec/specs/supersession-overview/spec.md
@@ -3129,6 +3147,8 @@ ARC-039,ARC-039,,,ARC-039 — Supersession semantics,design,,explanation/archite
 `TraceabilityGraph.isSuperseded()` and `getSuccessors()` answer the direct questions, and splits (several successors) and merges (several predecessors) are first-class.
 Self-supersession, duplicate links, and cycles are validation errors; a functional link to a superseded item is an advisory `stale_link` warning.
 Current matrices omit superseded items via `getCurrentItemsByRole()`.
+The `supersedes`/`superseded_by` pair is implicit: it is available to every role, same-role only, with no `relations` entry, and a role withdraws by declaring a workflow whose states exclude `superseded` — so the pair counts among the declared relation types while any role admits it, and `superseded_by` canonicalizes to `supersedes` with flipped endpoints.
+The supersession check classifies each functional link of a superseded item with `--inherited`: a link a successor carries under the same relation type to the same other endpoint is inherited, and one no successor carries requires a decision.
 See xref:explanation/adr/0009-supersede-not-mutate.adoc[ADR-009].
 
 addresses:REQ-201[]
@@ -3142,6 +3162,8 @@ addresses:REQ-208[]
 addresses:REQ-209[]
 addresses:REQ-210[]
 addresses:REQ-211[]
+addresses:REQ-475[]
+addresses:REQ-476[]
 
 tracer:links[]"""
 ARC-040,ARC-040,,,ARC-040 — Graph diff,design,,explanation/architecture.adoc,"""`GraphDiff.diffGraphs(prev, next)` compares two graph snapshots by component-qualified item identity (component + version, when present, then ID), classifying each item as added, removed, or modified without hardcoding any role name.
@@ -4316,14 +4338,14 @@ TST-045,TST-045,,,TST-045 — Implicit Supersession Tests,test,,self-traceabilit
 
 Tests the implicit same-role `supersedes`/`superseded_by` pair in `ConfigLoader`: a role with no `workflow` entry may supersede itself, a role whose workflow declares the `superseded` state likewise, and a role whose workflow omits that state may not; the pair stays same-role; `getAllowedRelations` and the declared relation types list the implicit pair, and omit it when every role opted out; authoring `superseded_by` canonicalizes to `supersedes` with flipped endpoints while an opted-out role is not canonicalized; an explicit declaration keeps working alongside the implicit pair; and the inverse resolves except when every role opted out.
 
-No requirement in `openspec/specs/` states this behaviour, so the item carries no `verifies:` link.
+verifies:REQ-475[]
 
 tracer:links[]"""
 TST-046,TST-046,,,TST-046 — Supersession Inherited Check Tests,test,,self-traceability/test-plan.adoc,"""Test file: `test/supersession-inherited.test.ts`
 
 Tests `supersession check --inherited` from the built CLI: an edge a successor carries is marked inherited, a link no successor carries is flagged as requiring a decision, a live item pointing at the superseded one is classified as a decision, `--json` emits the verdict together with the carriers, and the unclassified output is unchanged when the flag is absent.
 
-No requirement in `openspec/specs/` states this behaviour, so the item carries no `verifies:` link.
+verifies:REQ-476[]
 
 tracer:links[]"""
 PRQ-001,PRQ-001,,,PRQ-001 — CI workflows trigger on push and PR,process_requirement,,self-traceability/delivery-process.adoc,"""The GitHub Actions CI workflow SHALL trigger on every push to `main` and every pull request.
