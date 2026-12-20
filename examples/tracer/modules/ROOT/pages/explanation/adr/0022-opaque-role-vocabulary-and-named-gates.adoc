@@ -1,0 +1,91 @@
+= ADR-022: A role's vocabulary is opaque configuration; a gate names a relation and a value
+:keywords: adr, architecture, decision, configuration, metadata, validation, matrix
+
+*Status*: accepted +
+*Deciders*: Richard Attermeyer +
+*Date*: 2026-12-20
+
+== Context and Problem Statement
+
+Items carry vocabulary the graph stores and nothing reads.
+`DocumentParser` deletes `id`, `role`, `title`, `status`, and `tags` from an item's header and keeps every other attribute on `item.attributes`, so `level=platform` survives parsing as metadata — and three configuration surfaces could not see it.
+
+A matrix's `rowFilter` compiled through a closed grammar over `item.status` and `item.tags` only, so `level == 'platform'` failed configuration loading and a project wanting "the platform rows" duplicated the value into `tags`, authoring one fact twice.
+`validation.<role>.<status>.requiresRoles` asked only whether *some* related item of a role existed, in either direction, so "a `component` requirement must `refines` a `platform` requirement" was not expressible and no configured gate caught a project's level discipline.
+`role-guidance --json` reported `{role, page, idPrefix}`, so a workflow skill that had to write an item at the right level had nowhere machine-readable to read the vocabulary.
+
+The question: how does core expose item metadata to configuration without learning what any of it means?
+
+== Decision Drivers
+
+* Core is domain-agnostic and must stay so: it has no business knowing what a "level" is, nor which level is broader
+* An existing configuration must behave identically — the surface is additive, and `requiresRoles` keeps its meaning
+* A typo must fail loudly at load time, not silently never match: a rule that can never be satisfied is worse than no rule
+* The grammar is an allowlist and is never evaluated as code; that property must survive the extension
+
+== Considered Options
+
+* A first-class `levels` key, with core understanding the ladder's order
+* One opaque `roleMetadata` section, plus attribute predicates in the existing filter grammar
+* Per-role rule types for validation (`requiresLevel`, say), each with its own key
+* A `metadata.<key> == '<value>'` namespace in the filter grammar, or a JSONPath expression
+
+== Decision Outcome
+
+Chosen option: `roleMetadata` declares a role's vocabulary as `role → key → scalar or list of scalars`, and the two readers of that vocabulary address it by name — `<key> == '<value>'` in a matrix `rowFilter`, and `requiresRelations: [{ relation, role, attributes? }]` on a validation rule.
+
+`roleMetadata` is one mechanism for any per-role vocabulary, not a level key.
+Core validates the shape (a scalar or a list of scalars, per role and per key), merges it through `extends` per role and per key, and reports it; it never reads a value's meaning.
+The order a project needs lives in the list itself, so a project with two vocabularies — `levels` and `kinds` — needs no second key and no second implementation.
+
+The filter grammar gains attribute atoms beside `status` and tag membership, because `status` is the one attribute core has always known.
+An absent attribute is defined rather than left to the implementation: it fails `==` and passes `!=`, so equality selects the items that declare the key and no third operator is needed.
+
+`requiresRelations` is additive rather than a replacement.
+`requiresRoles` is deliberately relation-agnostic — for some rules any relationship is the correct obligation — so rewriting those configurations to name relation types would be a breaking change with no gain.
+The new list carries the stronger obligation, and a rule may declare both, each evaluated independently.
+
+Both new surfaces fail configuration loading by name: an undeclared role in `roleMetadata`, an unknown relation or role in `requiresRelations`, and the position of an unsupported filter form.
+That keeps the failure mode a typo produces — a rule that never matches — from being silent.
+
+=== Positive Consequences
+
+* One declaration drives three readers: the `role-guidance` report, a matrix's row selection, and a validation gate
+* A project can express "a `component` requirement must `refines` a `platform` requirement" in configuration instead of in prose
+* The `tags` duplication workaround disappears; one fact is authored once
+* Core learns no domain concept, so a project with entirely different tier names is served by the same surface
+
+=== Negative Consequences
+
+* `attributes` values are strings, so a numeric or list-valued vocabulary is compared as text — a project wanting numeric ordering does that in its own tooling
+* The `roleMetadata` vocabulary is not merged into the preset `metadata` block, which `mergeConfig` still takes from the override alone; that is a separate key with its own blast radius
+* A gate names attribute values literally, so it cannot express a set query — a project needing one uses a matrix
+
+== Pros and Cons of the Options
+
+=== A first-class `levels` key
+
+* Good, because core could order the ladder and report the neighbours of a value
+* Bad, because ordering is all it buys, and a project with a second vocabulary needs a second key and a second implementation
+
+=== Opaque `roleMetadata` with attribute predicates
+
+* Good, because one section serves any vocabulary and the grammar grows by one atom rather than a namespace
+* Good, because `status` becomes an ordinary case of the same predicate, which is what it always was
+* Bad, because the load-time check can only verify shape, never that a value is one the project meant
+
+=== Per-role rule types
+
+* Good, because each rule reads as a sentence in configuration
+* Bad, because every new vocabulary needs a new key and a new implementation, and core's rule set becomes a function of its consumers' domains
+
+=== A `metadata.<key>` namespace or JSONPath
+
+* Good, because the namespace cannot collide with an attribute name
+* Bad, because the namespace is more syntax for the same predicate, and JSONPath is unbounded where the grammar's constraint is a stated property of `item-metadata-filtering`
+
+== Links
+
+* Change: `openspec/changes/metadata-aware-configuration/` — proposal, design, and the four capability deltas
+* Implementation: `src/config/TraceabilityConfig.ts` (`roleMetadata`, `RequiresRelation`), `src/RowFilter.ts`, `src/TraceabilityGraph.ts` (`getWorkflowValidationErrors`), `src/cli.ts` (`role-guidance --json`)
+* Reference: `reference/configuration.adoc` — "`validation`", "`matrices`", and "`roleMetadata`"; `reference/cli.adoc` — "role-guidance"

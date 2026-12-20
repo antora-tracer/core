@@ -3,6 +3,7 @@
  */
 
 import * as fs from "node:fs";
+import * as os from "node:os";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect } from "chai";
@@ -1218,5 +1219,63 @@ matrices:
         fs.rmSync(tempDir, { recursive: true, force: true });
       }
     });
+  });
+});
+
+describe("MatrixGenerator row filter attribute predicates", () => {
+  it("selects rows by a declared attribute and leaves an unfiltered matrix unchanged", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "matrix-attribute-"));
+    const configPath = path.join(dir, "traceability.yml");
+    fs.writeFileSync(
+      configPath,
+      `
+roles:
+  - requirement
+  - implementation
+relations:
+  requirement:
+    implementation:
+      implements:
+        reverse: implemented_by
+matrices:
+  - name: platform-rows
+    rows: requirement
+    columns:
+      - implementation
+    rowFilter: "level == 'platform'"
+  - name: all-rows
+    rows: requirement
+    columns:
+      - implementation
+`,
+    );
+    try {
+      const graph = new TraceabilityGraph();
+      for (const [id, level] of [
+        ["REQ-001", "platform"],
+        ["REQ-002", "component"],
+        ["REQ-003", "platform"],
+      ]) {
+        graph.addItem({
+          id,
+          role: "requirement",
+          title: id,
+          attributes: { level },
+          sourceFile: "test.adoc",
+        });
+      }
+      const loader = new ConfigLoader();
+      loader.load(configPath);
+      const generator = new MatrixGenerator(graph, loader);
+
+      expect(
+        generator.generateMatrix("platform-rows").rows.map((row) => row.rowId),
+      ).to.deep.equal(["REQ-001", "REQ-003"]);
+      expect(
+        generator.generateMatrix("all-rows").rows.map((row) => row.rowId),
+      ).to.deep.equal(["REQ-001", "REQ-002", "REQ-003"]);
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

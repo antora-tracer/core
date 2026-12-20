@@ -131,10 +131,24 @@ export interface WorkflowDefinition {
 }
 
 /**
+ * One obligation a status carries: a named relation to an item of a role,
+ * optionally requiring the related item's attributes to hold given values.
+ */
+export interface RequiresRelation {
+  /** A declared relation type, primary or reverse. */
+  relation: string;
+  /** A declared role the other endpoint must have. */
+  role: string;
+  /** Values the related item's attributes must all hold. */
+  attributes?: Record<string, string>;
+}
+
+/**
  * Status-based validation requirements for a role.
  */
 export interface WorkflowValidationRule {
   requiresRoles?: string[];
+  requiresRelations?: RequiresRelation[];
 }
 
 /**
@@ -180,6 +194,13 @@ export interface TraceabilityConfig {
    * The page is an AsciiDoc page describing how to write items of that role.
    */
   roleGuidance?: Record<string, RoleGuidance>;
+
+  /**
+   * Per-role vocabulary: role name -> key -> scalar or list of scalars.
+   * Opaque to core: the values are stored and reported, never interpreted.
+   * Merged through the extends chain per role and per key.
+   */
+  roleMetadata?: Record<string, Record<string, string | string[]>>;
 
   /**
    * Remote ID allocation: when present, `next-id` requests IDs from
@@ -508,6 +529,20 @@ export class ConfigLoader {
       config.roleGuidance = normalizedGuidance;
     }
 
+    // Normalize roleMetadata role keys to lowercase. Vocabulary keys and values
+    // are the project's own data and are kept verbatim; validateConfig checks
+    // the shape and names the role and the key of a malformed entry.
+    if (config.roleMetadata) {
+      const normalizedMetadata: Record<
+        string,
+        Record<string, string | string[]>
+      > = {};
+      for (const [role, vocabulary] of Object.entries(config.roleMetadata)) {
+        normalizedMetadata[role.toLowerCase()] = vocabulary;
+      }
+      config.roleMetadata = normalizedMetadata;
+    }
+
     // Initialize matrices if not present
     if (!config.matrices) {
       config.matrices = [];
@@ -812,6 +847,54 @@ export class ConfigLoader {
       }
     }
 
+    // Validate roleMetadata. An entry naming an undeclared role can never be
+    // read, and a value that is neither a scalar nor a list of scalars has no
+    // meaning to any consumer, so both fail loading by name.
+    if (config.roleMetadata) {
+      for (const [role, vocabulary] of Object.entries(config.roleMetadata)) {
+        if (!config.roles.includes(role)) {
+          errors.push(`roleMetadata role '${role}' is not defined in roles`);
+        }
+        if (
+          !vocabulary ||
+          typeof vocabulary !== "object" ||
+          Array.isArray(vocabulary)
+        ) {
+          errors.push(
+            `roleMetadata for role '${role}' must be an object of vocabulary keys`,
+          );
+          continue;
+        }
+        for (const [key, value] of Object.entries(vocabulary)) {
+          if (typeof value === "string") continue;
+          if (
+            Array.isArray(value) &&
+            value.every((entry) => typeof entry === "string")
+          ) {
+            continue;
+          }
+          errors.push(
+            `roleMetadata for role '${role}' key '${key}' must be a scalar or a list of scalars`,
+          );
+        }
+      }
+    }
+
+    // Every authorable relation name: each declared primary and its reverse,
+    // lowercased. A gate may name either, because which of the two an item
+    // authors depends on the role pair.
+    const declaredRelationNames = new Set<string>();
+    for (const targets of Object.values(config.relations || {})) {
+      for (const typeMap of Object.values(targets)) {
+        for (const [primary, def] of Object.entries(typeMap)) {
+          declaredRelationNames.add(primary.toLowerCase());
+          if (def?.reverse) {
+            declaredRelationNames.add(def.reverse.toLowerCase());
+          }
+        }
+      }
+    }
+
     // Validate workflow validation rules. A rule naming a role the config does
     // not declare can never be satisfied, so it is a configuration error — the
     // same dead-config class the matrices check above guards against.
@@ -831,23 +914,86 @@ export class ConfigLoader {
             );
             continue;
           }
-          if (!("requiresRoles" in rule)) continue;
-          const requiresRoles = rule.requiresRoles;
-          if (!Array.isArray(requiresRoles)) {
-            errors.push(
-              `Validation rule '${role}.${status}'.requiresRoles must be a list of roles`,
-            );
-            continue;
+          const hasRequiresRoles = "requiresRoles" in rule;
+          const hasRequiresRelations = "requiresRelations" in rule;
+          if (!hasRequiresRoles && !hasRequiresRelations) continue;
+
+          if (hasRequiresRoles) {
+            const requiresRoles = rule.requiresRoles;
+            if (!Array.isArray(requiresRoles)) {
+              errors.push(
+                `Validation rule '${role}.${status}'.requiresRoles must be a list of roles`,
+              );
+            } else {
+              for (const required of requiresRoles) {
+                if (typeof required !== "string" || required.trim() === "") {
+                  errors.push(
+                    `Validation rule '${role}.${status}'.requiresRoles must contain non-empty role names`,
+                  );
+                } else if (!config.roles.includes(required)) {
+                  errors.push(
+                    `Validation rule '${role}.${status}'.requiresRoles names role '${required}', which is not defined in roles`,
+                  );
+                }
+              }
+            }
           }
-          for (const required of requiresRoles) {
-            if (typeof required !== "string" || required.trim() === "") {
+
+          if (hasRequiresRelations) {
+            const requiresRelations = rule.requiresRelations;
+            if (!Array.isArray(requiresRelations)) {
               errors.push(
-                `Validation rule '${role}.${status}'.requiresRoles must contain non-empty role names`,
+                `Validation rule '${role}.${status}'.requiresRelations must be a list of relation requirements`,
               );
-            } else if (!config.roles.includes(required)) {
-              errors.push(
-                `Validation rule '${role}.${status}'.requiresRoles names role '${required}', which is not defined in roles`,
-              );
+            } else {
+              for (const entry of requiresRelations) {
+                if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+                  errors.push(
+                    `Validation rule '${role}.${status}'.requiresRelations entries must be objects naming a relation and a role`,
+                  );
+                  continue;
+                }
+                const { relation, role: relatedRole, attributes } = entry;
+                if (typeof relation !== "string" || relation.trim() === "") {
+                  errors.push(
+                    `Validation rule '${role}.${status}'.requiresRelations must name a relation`,
+                  );
+                } else if (!declaredRelationNames.has(relation.toLowerCase())) {
+                  errors.push(
+                    `Validation rule '${role}.${status}'.requiresRelations names relation '${relation}', which is not declared in relations`,
+                  );
+                }
+                if (
+                  typeof relatedRole !== "string" ||
+                  relatedRole.trim() === ""
+                ) {
+                  errors.push(
+                    `Validation rule '${role}.${status}'.requiresRelations must name a role`,
+                  );
+                } else if (!config.roles.includes(relatedRole.toLowerCase())) {
+                  errors.push(
+                    `Validation rule '${role}.${status}'.requiresRelations names role '${relatedRole}', which is not defined in roles`,
+                  );
+                }
+                if (attributes === undefined) continue;
+                if (
+                  !attributes ||
+                  typeof attributes !== "object" ||
+                  Array.isArray(attributes)
+                ) {
+                  errors.push(
+                    `Validation rule '${role}.${status}'.requiresRelations attributes must be an object of attribute values`,
+                  );
+                  continue;
+                }
+                for (const [key, value] of Object.entries(attributes)) {
+                  if (typeof value !== "string") {
+                    errors.push(
+                      `Validation rule '${role}.${status}'.requiresRelations attribute '${key}' must be a string`,
+                    );
+                  }
+                }
+              }
             }
           }
         }
@@ -1133,6 +1279,23 @@ export class ConfigLoader {
       ...(base.roleGuidance || {}),
       ...(override.roleGuidance || {}),
     };
+
+    // Merge roleMetadata per role and per key: the more derived configuration
+    // overrides key by key and keeps the base's other keys.
+    const baseMetadata = base.roleMetadata || {};
+    const overrideMetadata = override.roleMetadata || {};
+    const mergedMetadata: Record<string, Record<string, string | string[]>> =
+      {};
+    for (const [role, vocabulary] of Object.entries(baseMetadata)) {
+      mergedMetadata[role.toLowerCase()] = { ...vocabulary };
+    }
+    for (const [role, vocabulary] of Object.entries(overrideMetadata)) {
+      const key = role.toLowerCase();
+      mergedMetadata[key] = { ...(mergedMetadata[key] || {}), ...vocabulary };
+    }
+    if (Object.keys(mergedMetadata).length > 0) {
+      result.roleMetadata = mergedMetadata;
+    }
 
     // Merge workflow definitions and validation rules by role/status
     result.workflow = {

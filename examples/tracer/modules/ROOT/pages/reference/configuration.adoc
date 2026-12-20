@@ -432,6 +432,37 @@ Unmet workflow requirement at docs/change.adoc:1: 'CHG-001' (role: change, statu
 
 A rule that names a role the configuration does not declare is rejected when the configuration loads, since it could never be satisfied.
 
+==== `requiresRelations`
+
+`requiresRoles` asks only for *some* relationship to a role.
+`requiresRelations` states the obligation precisely: which relation, to which role, and optionally which attribute values the related item must carry.
+
+[source,yaml]
+----
+validation:
+  requirement:
+    approved:
+      requiresRoles: [use_case]
+      requiresRelations:
+        - relation: refines
+          role: requirement
+          attributes:
+            level: platform
+----
+
+An entry is satisfied when the item has at least one relationship of the named type, authored from either side, whose other endpoint has the named role and whose attributes hold every listed value.
+Without `attributes`, the related item's attributes are not matched at all.
+The two keys are evaluated independently, so a rule may declare both.
+
+`validate` reports an unmet entry as:
+
+[source,text]
+----
+Unmet workflow requirement at docs/requirements/REQ-001.adoc:3: 'REQ-001' (role: requirement, status: approved) requires a 'refines' relation to an item with role 'requirement' and level='platform'.
+----
+
+An entry naming a relation type the configuration does not declare — a primary or its reverse — or a role it does not declare is rejected when the configuration loads, naming the rule and the offending name.
+
 === `matrices`
 
 An array of matrix definitions:
@@ -466,7 +497,7 @@ An array of matrix definitions:
 
 | `rowFilter`
 | string
-| Optional expression applied to current row items after filtering by `rows`. The expression supports atoms `status == 'value'`, `status != 'value'`, `'tag' in tags`, and `'tag' not in tags`. Combine atoms with `and` and `or`; `and` binds more tightly than `or`, and parentheses group expressions. Unsupported syntax is rejected during configuration loading with the matrix name in the error.
+| Optional expression applied to current row items after filtering by `rows`. The expression supports the atoms `status == 'value'`, `status != 'value'`, `'tag' in tags`, `'tag' not in tags`, and — for any attribute the item declares — `key == 'value'` and `key != 'value'`. Combine atoms with `and` and `or`; `and` binds more tightly than `or`, and parentheses group expressions. An item that declares no such attribute does not match `==` and does match `!=`. Unsupported syntax is rejected during configuration loading with the matrix name in the error.
 |===
 
 [source,yaml]
@@ -476,6 +507,11 @@ matrices:
     rows: requirement
     columns: [design]
     rowFilter: "status == 'approved' and 'security' in tags"
+
+  - name: platform-requirements
+    rows: requirement
+    columns: [design]
+    rowFilter: "status == 'approved' and level == 'platform'"
 ----
 
 The filter expression uses an allowlisted grammar and is never evaluated as code.
@@ -513,6 +549,41 @@ roleGuidance:
 Built-in presets ship default guidance pages.
 A project's `roleGuidance` overrides the preset per role.
 Resolve guidance from the CLI with `antora-tracer role-guidance <role>`.
+
+=== `roleMetadata`
+
+Optional map of `role → key → value`, declaring the vocabulary a role's items are expected to carry — a tier ladder, a classification, an owning team.
+Core stores and reports these values and never interprets them; their order and their meaning belong to the project.
+
+[source,yaml]
+----
+roleMetadata:
+  requirement:
+    levels: [platform, component, software]
+    owner: platform-team
+----
+
+[width=100%, cols="25,20,55"]
+|===
+| Key | Type | Description
+
+| *role*
+| string
+| A declared role. A role the configuration does not declare is rejected when the configuration loads.
+
+| *vocabulary key*
+| string
+| The key an item's attribute is read by, kept verbatim — `externalId` stays `externalId`.
+
+| *value*
+| string or string[]
+| The vocabulary. Any other shape is rejected when the configuration loads, naming the role and the key.
+|===
+
+`roleMetadata` merges through the `extends` chain per role and per key: a project that overrides `levels` keeps the preset's `owner`.
+`antora-tracer role-guidance <role> --json` reports a role's vocabulary as `metadata` and omits the field when the role declares none.
+
+The same vocabulary is addressable from a matrix's `rowFilter` (see `matrices` above) and from a validation gate's `requiresRelations` (see `validation` above), so one declaration drives the report, the selection, and the gate.
 
 === `idAllocation`
 

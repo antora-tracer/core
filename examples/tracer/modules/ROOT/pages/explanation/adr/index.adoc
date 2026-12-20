@@ -25,3 +25,4 @@ Each record follows the https://github.com/architecture-decision-record/architec
 * xref:explanation/adr/0019-spec-requirements-are-items.adoc[ADR-019 — Spec requirements become items; the `Source:` mirror is transitional]
 * xref:explanation/adr/0020-shell-completion-value-completion.adoc[ADR-020 — Shell completion completes values without validating project-defined ones]
 * xref:explanation/adr/0021-cli-failure-contract.adoc[ADR-021 — The CLI failure contract is one handler, one class, one envelope]
+* xref:explanation/adr/0022-opaque-role-vocabulary-and-named-gates.adoc[ADR-022 — A role's vocabulary is opaque configuration; a gate names a relation and a value]

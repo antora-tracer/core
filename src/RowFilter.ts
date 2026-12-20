@@ -1,6 +1,8 @@
 import type { Item } from "./types.js";
 
-type ItemFilter = (item: Pick<Item, "status" | "tags">) => boolean;
+type ItemFilter = (
+  item: Pick<Item, "status" | "tags" | "attributes">,
+) => boolean;
 
 interface Token {
   value: string;
@@ -8,7 +10,7 @@ interface Token {
 }
 
 const tokenPattern =
-  /\s*(==|!=|\(|\)|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[A-Za-z_][A-Za-z0-9_]*)/y;
+  /\s*(==|!=|\(|\)|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[A-Za-z_][A-Za-z0-9_.-]*)/y;
 
 function tokenize(expression: string): Token[] {
   const tokens: Token[] = [];
@@ -75,7 +77,17 @@ export function compileRowFilter(expression: string): ItemFilter {
       return (item) => (item.tags ?? []).includes(tag) !== negated;
     }
 
-    expect("status");
+    // `status` and any attribute the item declares are addressable the same
+    // way; only the value they are read from differs.
+    const keyToken = tokens[cursor];
+    if (!keyToken || !/^[A-Za-z_][A-Za-z0-9_.-]*$/.test(keyToken.value)) {
+      throw new Error(
+        keyToken
+          ? `expected a key at position ${keyToken.position}`
+          : "expected a key at end of expression",
+      );
+    }
+    cursor++;
     const operator = peek();
     if (operator !== "==" && operator !== "!=") {
       throw new Error(
@@ -85,8 +97,19 @@ export function compileRowFilter(expression: string): ItemFilter {
       );
     }
     cursor++;
-    const status = expectString();
-    return (item) => (item.status === status) === (operator === "==");
+    const expected = expectString();
+
+    if (keyToken.value === "status") {
+      return (item) => (item.status === expected) === (operator === "==");
+    }
+
+    // An item that declares no such attribute does not match `==` and matches
+    // `!=`, which is what reading the absent value gives.
+    const key = keyToken.value;
+    return (item) =>
+      operator === "=="
+        ? item.attributes?.[key] === expected
+        : item.attributes?.[key] !== expected;
   };
 
   const parseAnd = (): ItemFilter => {

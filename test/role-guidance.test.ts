@@ -3,6 +3,7 @@
  * project override, and extends-chain merging.
  */
 
+import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdtempSync,
@@ -194,6 +195,101 @@ describe("role-guidance", () => {
       expect(html, `${page} rendered no elements`).to.match(
         /<div class="(paragraph|ulist|olist|listingblock|table|sect\d)"/,
       );
+    }
+  });
+});
+
+describe("role-guidance JSON report", () => {
+  const cliPath = resolve(process.cwd(), "lib", "src", "cli.js");
+
+  const declaration = (page: string) => `
+roles:
+  - requirement
+roleGuidance:
+  requirement:
+    page: ${page}
+    idPrefix: REQ
+`;
+
+  it("reports the declared vocabulary", () => {
+    const dir = mkdtempSync(join(tmpdir(), "role-guidance-json-"));
+    try {
+      const page = join(dir, "requirement.adoc");
+      writeFileSync(page, "= Requirement guidance\n");
+      const configPath = join(dir, "traceability.yml");
+      writeFileSync(
+        configPath,
+        `${declaration(page)}
+roleMetadata:
+  requirement:
+    levels: [platform, component]
+`,
+      );
+
+      const res = spawnSync(
+        "node",
+        [cliPath, "role-guidance", "requirement", "--json", "--config", configPath],
+        { encoding: "utf8" },
+      );
+      expect(res.status, res.stdout + res.stderr).to.equal(0);
+      const parsed = JSON.parse(res.stdout);
+      expect(parsed.role).to.equal("requirement");
+      expect(parsed.page).to.equal(page);
+      expect(parsed.idPrefix).to.equal("REQ");
+      expect(parsed.metadata).to.deep.equal({
+        levels: ["platform", "component"],
+      });
+      expect(parsed.content).to.equal(undefined);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("omits the vocabulary field when the role declares none", () => {
+    const dir = mkdtempSync(join(tmpdir(), "role-guidance-json-"));
+    try {
+      const page = join(dir, "requirement.adoc");
+      writeFileSync(page, "= Requirement guidance\n");
+      const configPath = join(dir, "traceability.yml");
+      writeFileSync(configPath, declaration(page));
+
+      const res = spawnSync(
+        "node",
+        [cliPath, "role-guidance", "requirement", "--json", "--config", configPath],
+        { encoding: "utf8" },
+      );
+      expect(res.status, res.stdout + res.stderr).to.equal(0);
+      const parsed = JSON.parse(res.stdout);
+      expect(parsed).to.not.have.property("metadata");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps the prose output unchanged without the flag", () => {
+    const dir = mkdtempSync(join(tmpdir(), "role-guidance-json-"));
+    try {
+      const page = join(dir, "requirement.adoc");
+      writeFileSync(page, "= Requirement guidance\n");
+      const configPath = join(dir, "traceability.yml");
+      writeFileSync(
+        configPath,
+        `${declaration(page)}
+roleMetadata:
+  requirement:
+    levels: [platform]
+`,
+      );
+
+      const res = spawnSync(
+        "node",
+        [cliPath, "role-guidance", "requirement", "--config", configPath],
+        { encoding: "utf8" },
+      );
+      expect(res.status, res.stdout + res.stderr).to.equal(0);
+      expect(res.stdout).to.equal(`page: ${page}\nidPrefix: REQ\n`);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 });

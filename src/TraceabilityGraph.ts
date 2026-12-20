@@ -8,7 +8,10 @@
  * - Warning system for unknown roles
  */
 
-import type { ConfigLoader } from "./config/TraceabilityConfig.js";
+import type {
+  ConfigLoader,
+  RequiresRelation,
+} from "./config/TraceabilityConfig.js";
 import type { Item, ItemRelationship, SiblingInfo } from "./types.js";
 import {
   HISTORY_RELATION_TYPES,
@@ -888,24 +891,87 @@ export class TraceabilityGraph {
     for (const item of this._items.values()) {
       if (!item.status) continue;
       const rule = rules[item.role]?.[item.status];
-      const requiresRoles = rule?.requiresRoles;
-      if (!requiresRoles?.length) continue;
-      for (const requiredRole of requiresRoles) {
+      if (!rule) continue;
+      const location = item.sourceFile
+        ? ` at ${item.sourceFile}${item.sourceLine !== undefined ? `:${item.sourceLine}` : ""}`
+        : "";
+
+      for (const requiredRole of rule.requiresRoles ?? []) {
         const related = this.getAllRelatedItems(
           item.id,
           item.component,
           item.version,
         );
         if (related.some((other) => other.role === requiredRole)) continue;
-        const location = item.sourceFile
-          ? ` at ${item.sourceFile}${item.sourceLine !== undefined ? `:${item.sourceLine}` : ""}`
-          : "";
         errors.push(
           `Unmet workflow requirement${location}: '${item.id}' (role: ${item.role}, status: ${item.status}) requires a related item with role '${requiredRole}'.`,
         );
       }
+
+      for (const obligation of rule.requiresRelations ?? []) {
+        const related = this.getRelatedByType(
+          item,
+          obligation.relation,
+          item.component,
+          item.version,
+        );
+        if (
+          related.some((other) => this.matchesRelationObligation(other, obligation))
+        ) {
+          continue;
+        }
+        const vocabulary = Object.entries(obligation.attributes ?? {})
+          .map(([key, value]) => ` ${key}='${value}'`)
+          .join("");
+        errors.push(
+          `Unmet workflow requirement${location}: '${item.id}' (role: ${item.role}, status: ${item.status}) requires a '${obligation.relation}' relation to an item with role '${obligation.role}'${vocabulary ? ` and${vocabulary}` : ""}.`,
+        );
+      }
     }
     return errors;
+  }
+
+  /**
+   * Items reachable from `item` by a relation of the given name, in either
+   * storage direction. Which endpoint the configuration stores as the source
+   * depends on the role pair, so a gate must not assume one direction.
+   */
+  private getRelatedByType(
+    item: Item,
+    relation: string,
+    component?: string,
+    version?: string,
+  ): Item[] {
+    const result = new Map<string, Item>();
+    for (const other of this.getRelatedItems(
+      item.id,
+      relation,
+      component,
+      version,
+    )) {
+      result.set(itemIdentity(other), other);
+    }
+    for (const other of this.getItemsWithRelationTo(
+      item.id,
+      relation,
+      component,
+      version,
+    )) {
+      result.set(itemIdentity(other), other);
+    }
+    return Array.from(result.values());
+  }
+
+  /** A related item satisfies an obligation when its role and every listed attribute value match. */
+  private matchesRelationObligation(
+    other: Item,
+    obligation: RequiresRelation,
+  ): boolean {
+    if (other.role !== obligation.role) return false;
+    for (const [key, value] of Object.entries(obligation.attributes ?? {})) {
+      if (other.attributes?.[key] !== value) return false;
+    }
+    return true;
   }
 
   /**

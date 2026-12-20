@@ -719,7 +719,8 @@ npx antora-tracer role-guidance requirement --json --content
 ----
 
 The object carries `role`, `page`, and `idPrefix` when the role declares one.
-`--content` adds `content` with the page body:
+`--content` adds `content` with the page body.
+When the configuration declares `roleMetadata` for the role, the object carries it as `metadata`; the field is omitted when the role declares none:
 
 [source,json]
 ----
@@ -727,6 +728,9 @@ The object carries `role`, `page`, and `idPrefix` when the role declares one.
   "role": "requirement",
   "page": "/path/to/guidance/requirement.adoc",
   "idPrefix": "REQ",
+  "metadata": {
+    "levels": ["platform", "component"]
+  },
   "content": "= Writing Requirements\n..."
 }
 ----

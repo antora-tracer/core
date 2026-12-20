@@ -2,6 +2,13 @@
 
 All notable changes to the Antora Requirements Traceability Extension.
 
+## [0.43.0] — 2026-12-20
+
+### Added
+- `roleMetadata` declares a role's vocabulary — `roleMetadata.requirement.levels: [platform, component]` — merged through `extends` per role and per key, validated when the configuration loads, and reported by `antora-tracer role-guidance <role> --json` as `metadata`. Core stores and reports the values and never interprets them.
+- The matrix `rowFilter` grammar gains attribute predicates, `key == 'value'` and `key != 'value'`, for any attribute an item declares, beside `status` equality and tag membership. An item that declares no such attribute fails `==` and passes `!=`.
+- `validation.<role>.<status>.requiresRelations` states a gate precisely: `{ relation, role, attributes? }` requires a relationship of that name, authored from either side, to an item of that role whose attributes hold every listed value. `requiresRoles` keeps its meaning, and a rule may declare both.
+
 ## [0.42.4] — 2026-12-14
 
 ### Fixed

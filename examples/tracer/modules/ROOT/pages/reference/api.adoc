@@ -425,7 +425,7 @@ export interface MatrixDefinition {
   rows: string;
   columns: string[];
   coverageRelations?: Record<string, string[]>;
-  rowFilter?: string;                 // Safe status/tag expression for rows
+  rowFilter?: string;                 // Safe status/tag/attribute expression for rows
   linkDisplayPolicy?: string;
 }
 

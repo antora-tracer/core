@@ -291,8 +291,28 @@ relations:
       );
 
       try {
+        // `process.exit` now tokenizes as an attribute key — the grammar
+        // addresses any attribute — so the rejection names the operator it
+        // expected instead. The expression is still parsed, never executed.
         expect(() => new ConfigLoader().load(configPath)).to.throw(
-          /Matrix 'unsafe-filter' rowFilter:.*unsupported syntax/i,
+          /Matrix 'unsafe-filter' rowFilter:.*expected '==' or '!='/i,
+        );
+      } finally {
+        fs.rmSync(tempDir, { recursive: true, force: true });
+      }
+    });
+
+    it("rejects a row filter the tokenizer cannot read, naming the matrix", () => {
+      const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "tracer-filter-"));
+      const configPath = path.join(tempDir, "traceability.yml");
+      fs.writeFileSync(
+        configPath,
+        `roles: [requirement, design]\nmatrices:\n  - name: unsafe-filter\n    rows: requirement\n    columns: [design]\n    rowFilter: "status + 'approved'"\n`,
+      );
+
+      try {
+        expect(() => new ConfigLoader().load(configPath)).to.throw(
+          /Matrix 'unsafe-filter' rowFilter:.*unsupported syntax at position 6/i,
         );
       } finally {
         fs.rmSync(tempDir, { recursive: true, force: true });

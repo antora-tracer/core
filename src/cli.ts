@@ -1311,12 +1311,16 @@ program
         });
       }
       if (options.json) {
-        const result: Record<string, string> = {
+        const result: Record<string, unknown> = {
           role: role.toLowerCase(),
           page: guidance.page,
         };
         if (guidance.idPrefix) {
           result.idPrefix = guidance.idPrefix;
+        }
+        const metadata = config.roleMetadata?.[role.toLowerCase()];
+        if (metadata && Object.keys(metadata).length > 0) {
+          result.metadata = metadata;
         }
         if (options.content && guidance.page) {
           result.content = readFileSync(guidance.page, "utf8");
