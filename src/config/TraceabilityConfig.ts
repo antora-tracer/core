@@ -948,7 +948,11 @@ export class ConfigLoader {
               );
             } else {
               for (const entry of requiresRelations) {
-                if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+                if (
+                  !entry ||
+                  typeof entry !== "object" ||
+                  Array.isArray(entry)
+                ) {
                   errors.push(
                     `Validation rule '${role}.${status}'.requiresRelations entries must be objects naming a relation and a role`,
                   );
@@ -1305,8 +1309,10 @@ export class ConfigLoader {
     // overrides key by key and keeps the base's other keys.
     const baseMetadata = base.roleMetadata || {};
     const overrideMetadata = override.roleMetadata || {};
-    const mergedMetadata: Record<string, Record<string, string | string[]>> =
-      {};
+    const mergedMetadata: Record<
+      string,
+      Record<string, string | string[]>
+    > = {};
     for (const [role, vocabulary] of Object.entries(baseMetadata)) {
       mergedMetadata[role.toLowerCase()] = { ...vocabulary };
     }
@@ -1597,6 +1603,41 @@ export class ConfigLoader {
       declared.add(SUPERSEDED_BY);
     }
     return declared;
+  }
+
+  /**
+   * Declared relation order: every `relations` pair in configuration order,
+   * each sharing its position with its `reverse` — both names are authorable,
+   * and a rendered group key is the primary when outgoing and the reverse when
+   * incoming.
+   *
+   * Consumers order relation groups by this map rather than by registration
+   * order, which follows the order content files were processed and so differs
+   * between two builds of one tree. Undeclared types are absent.
+   */
+  getDeclaredRelationOrder(): Map<string, number> {
+    const order = new Map<string, number>();
+    let position = 0;
+    for (const targets of Object.values(this.getConfig().relations || {})) {
+      for (const typeMap of Object.values(targets)) {
+        for (const [primary, def] of Object.entries(typeMap)) {
+          const names = [primary, def.reverse].filter((name): name is string =>
+            Boolean(name),
+          );
+          for (const name of names) {
+            const key = name.toLowerCase();
+            if (!order.has(key)) order.set(key, position);
+          }
+          position++;
+        }
+      }
+    }
+    if (this.hasImplicitSupersession()) {
+      for (const type of [SUPERSEDES, SUPERSEDED_BY]) {
+        if (!order.has(type)) order.set(type, position++);
+      }
+    }
+    return order;
   }
 
   /**

@@ -2237,6 +2237,76 @@ Description.
       expect(traceExt.getAllItems()).to.have.lengthOf(3);
     });
 
+    it("orders relation groups by configuration, not by file processing order", async () => {
+      // The reverse index of REQ-100 learns each relation type from whichever
+      // endpoint file is processed first, so group order used to follow the file
+      // list. The declared order must win: `realizes` before `addresses`.
+      const cfgPath = join(tempDir, "group-order.yml");
+      writeFileSync(
+        cfgPath,
+        "roles: [requirement, architecture, design]\n" +
+          "relations:\n" +
+          "  architecture:\n    requirement:\n      realizes:\n        reverse: realized_by\n" +
+          "  design:\n    requirement:\n      addresses:\n        reverse: addressed_by\n",
+      );
+
+      const requirement =
+        ':traceability-links: true\n\n[#REQ-100, item, role=requirement, title="Requirement"]\n--\nBody.\n\ntraceability:incoming[]\n--\n';
+      const architecture =
+        '[#ARC-100, item, role=architecture, title="Arch"]\n--\nBody.\nrealizes:REQ-100[]\n--\n';
+      const design =
+        '[#DES-100, item, role=design, title="Design"]\n--\nBody.\naddresses:REQ-100[]\n--\n';
+
+      async function render(pages: Array<[string, string]>): Promise<string> {
+        const ctx = createMockContext({
+          playbook: {
+            output: { dir: tempDir },
+            extensions: [
+              {
+                name: "antora-requirements-traceability",
+                config: { configPath: cfgPath },
+              },
+            ],
+          },
+        });
+        // The mock supplies the Antora context methods exercised by this test.
+        const antoraContext = ctx as unknown as ConstructorParameters<
+          typeof AntoraTraceabilityExtension
+        >[0];
+        const ext = new AntoraTraceabilityExtension(antoraContext);
+        await waitForInit();
+        // Real buffers: the extension rewrites `contents` in place.
+        const files = pages.map(([path, content]) => ({
+          src: { path },
+          contents: Buffer.from(content),
+        }));
+        ctx.fireEvent("contentClassified", {
+          contentCatalog: {
+            findBy: ({ family }: { family: string }) =>
+              family === "page" ? files : [],
+          },
+        });
+        return files[0].contents.toString("utf8");
+      }
+
+      const authoredFirst = await render([
+        ["req.adoc", requirement],
+        ["arch.adoc", architecture],
+        ["des.adoc", design],
+      ]);
+      const endpointFirst = await render([
+        ["req.adoc", requirement],
+        ["des.adoc", design],
+        ["arch.adoc", architecture],
+      ]);
+
+      expect(endpointFirst).to.equal(authoredFirst);
+      expect(authoredFirst).to.include("Realized by");
+      expect(authoredFirst.indexOf("Realized by")).to.be.lessThan(
+        authoredFirst.indexOf("Addressed by"),
+      );
+    });
+
     it("should use inverse labels for incoming macro", async () => {
       const ctx = createMockContext({
         playbook: { output: { dir: tempDir }, extensions: [] },
