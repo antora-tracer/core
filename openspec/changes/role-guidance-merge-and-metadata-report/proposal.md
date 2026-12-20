@@ -12,7 +12,7 @@ Both gaps are in capabilities this project already specifies, so this change com
 
 - **`roleGuidance` merges per role and per key.** The resolved entry is the base entry's keys with the more-derived entry's keys applied over them, matching `roleMetadata` and `relations`. A project that declares only `page` for a role keeps the preset's `idPrefix` and the reverse.
 - **An empty `idPrefix` clears the inherited one.** `idPrefix: ''` resolves to no `idPrefix`: the JSON report omits the field, the prose form prints no `idPrefix:` line, and the site renders without a prefix claim. A non-empty value keeps its present meaning.
-- **A `role-metadata [role] [--json]` command reports a role's declared vocabulary.** It resolves the vocabulary through the `extends` chain, needs no guidance entry, and reports `{ role, metadata }` in JSON or one `key: value` line per key in prose. An unknown role fails, naming the roles the configuration declares.
+- **A `role-metadata <role> [--json]` command reports a role's declared vocabulary.** It resolves the vocabulary through the `extends` chain, needs no guidance entry, and reports `{ role, metadata }` in JSON or one `key: value` line per key in prose. An unknown role fails, naming the roles the configuration declares.
 - **`role-guidance` keeps reporting vocabulary.** The `metadata` field and the `role-guidance-not-found` error stay as they are, so existing consumers are unaffected.
 
 ## Capabilities
@@ -25,7 +25,7 @@ Both gaps are in capabilities this project already specifies, so this change com
 ## Impact
 
 - `src/config/TraceabilityConfig.ts` — the `roleGuidance` merge becomes per key and honors an explicitly empty `idPrefix`.
-- `src/cli.ts` — a `role-metadata [role]` command with `--json`, mirroring `role-guidance`'s report shape.
+- `src/cli.ts` — a `role-metadata <role>` command with `--json`, mirroring `role-guidance`'s report shape.
 - `test/config-role-guidance-merge.test.ts`, `test/role-metadata.test.ts` — the per-key merge, the clear, and the report.
 - `examples/tracer/modules/ROOT/pages/reference/configuration.adoc` — the merge rule and the clear beside `roleGuidance`.
 - `examples/tracer/modules/ROOT/pages/reference/cli.adoc` — the new command and its output shape.

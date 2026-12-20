@@ -63,6 +63,14 @@ matrices:
       design: [addresses]
     rowFilter: "status != 'draft'"
 
+# A role's vocabulary, declared once: `antora-tracer role-metadata requirement`
+# reports it, and a matrix `rowFilter` or a validation gate may read a value.
+# No item in this site declares a `level` yet, so it is demonstration data.
+roleMetadata:
+  requirement:
+    levels: [platform, component]
+    owner: core
+
 # A gate: an approved requirement must carry a verifying test.
 workflow:
   requirement:

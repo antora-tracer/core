@@ -547,8 +547,25 @@ roleGuidance:
 |===
 
 Built-in presets ship default guidance pages.
-A project's `roleGuidance` overrides the preset per role.
-Resolve guidance from the CLI with `antora-tracer role-guidance <role>`.
+A project's `roleGuidance` merges through the `extends` chain per role and per key: an entry overrides only the keys it declares, and the base's other key for that role survives.
+A project that points one role at its own page therefore keeps the preset's `idPrefix`, and the reverse holds too.
+
+Declaring `idPrefix` as an empty string clears an inherited prefix, so a project whose convention differs does not carry the preset's:
+
+[source,yaml]
+----
+extends: requirements-engineering
+
+roleGuidance:
+  requirement:
+    page: docs/modules/specs/pages/guidance/requirement.adoc
+    idPrefix: ""
+----
+
+That entry resolves to the project's page and no `idPrefix`; omitting the key would keep the preset's `REQ`.
+The empty string is the only clear: a `page` cannot be cleared, and an entry that declares none keeps the base's.
+
+Resolve guidance from the CLI with `antora-tracer role-guidance <role>`, and a role's declared vocabulary — whether or not the role has guidance — with `antora-tracer role-metadata <role>`.
 
 === `roleMetadata`
 
@@ -581,7 +598,7 @@ roleMetadata:
 |===
 
 `roleMetadata` merges through the `extends` chain per role and per key: a project that overrides `levels` keeps the preset's `owner`.
-`antora-tracer role-guidance <role> --json` reports a role's vocabulary as `metadata` and omits the field when the role declares none.
+`antora-tracer role-metadata <role> --json` reports a role's vocabulary as `metadata` and omits the field when the role declares none; `antora-tracer role-guidance <role> --json` reports the same field for a role that has guidance, so both read one resolved value.
 
 The same vocabulary is addressable from a matrix's `rowFilter` (see `matrices` above) and from a validation gate's `requiresRelations` (see `validation` above), so one declaration drives the report, the selection, and the gate.
 

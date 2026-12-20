@@ -292,4 +292,67 @@ roleMetadata:
       rmSync(dir, { recursive: true, force: true });
     }
   });
+
+  it("reports no guidance for a role that declares vocabulary and no guidance", () => {
+    const dir = mkdtempSync(join(tmpdir(), "role-guidance-json-"));
+    try {
+      const configPath = join(dir, "traceability.yml");
+      writeFileSync(
+        configPath,
+        `extends: minimal
+roles: [requirement, test, risk]
+roleMetadata:
+  risk:
+    kind: technical
+`,
+      );
+
+      const res = spawnSync(
+        "node",
+        [cliPath, "role-guidance", "risk", "--json", "--config", configPath],
+        { encoding: "utf8" },
+      );
+
+      // A role's vocabulary is a fact about the role, not guidance: it is
+      // answered by `role-metadata`, and this report keeps its documented error.
+      expect(res.status).to.not.equal(0);
+      expect(res.stdout + res.stderr).to.include("No guidance for role 'risk'");
+      expect(res.stdout).to.not.include("metadata");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps the preset's idPrefix when the project overrides only the page", () => {
+    const dir = mkdtempSync(join(tmpdir(), "role-guidance-json-"));
+    try {
+      const page = join(dir, "requirement.adoc");
+      writeFileSync(page, "= Requirement guidance\n");
+      const configPath = join(dir, "traceability.yml");
+      writeFileSync(
+        configPath,
+        `extends: requirements-engineering
+roles: [requirement]
+roleGuidance:
+  requirement:
+    page: ${page}
+`,
+      );
+
+      const res = spawnSync(
+        "node",
+        [cliPath, "role-guidance", "requirement", "--json", "--config", configPath],
+        { encoding: "utf8" },
+      );
+
+      expect(res.status, res.stdout + res.stderr).to.equal(0);
+      const parsed = JSON.parse(res.stdout);
+      expect(parsed.page).to.equal(page);
+      // Before the merge became per key this reported no idPrefix, which is why
+      // a project had to restate a convention it only wanted to keep.
+      expect(parsed.idPrefix).to.equal("REQ");
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
 });

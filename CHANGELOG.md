@@ -2,6 +2,14 @@
 
 All notable changes to the Antora Requirements Traceability Extension.
 
+## [0.44.0] — 2026-12-20
+
+### Added
+- `antora-tracer role-metadata <role> [--json]` reports the vocabulary a role declares under `roleMetadata` for any declared role, whether or not it has a guidance page. The prose form prints one `key: value` line per declared key, a list joined by `, `; `--json` writes `{ role, metadata }` and omits `metadata` for a role that declares none. A role the configuration does not declare fails, naming the roles it does declare.
+
+### Fixed
+- `roleGuidance` merged through `extends` per role, so a project that declared only a role's `page` lost the preset's `idPrefix`: `role-guidance requirement --json` reported no `idPrefix` against `requirements-engineering`. The section now merges per role and per key, as the capability states and as `roleMetadata` and `relations` already did, so an entry overrides only the keys it declares. Declaring `idPrefix` as an empty string clears an inherited prefix — the only clear a `roleGuidance` entry has — and an entry that declares no `page` keeps the base's.
+
 ## [0.43.0] — 2026-12-20
 
 ### Added

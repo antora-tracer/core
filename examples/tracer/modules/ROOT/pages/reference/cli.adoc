@@ -758,6 +758,56 @@ The `content` field is present only with `--content`.
 Exits non-zero with "No guidance for role" when the role has no `roleGuidance` entry.
 The `idPrefix` is advisory; existing project conventions win.
 
+== role-metadata
+
+Report the vocabulary a role declares under `roleMetadata`, whether or not the role has a guidance page.
+The prose form prints one `key: value` line per declared key, with a list joined by `, `:
+
+[source,console]
+----
+$ antora-tracer role-metadata requirement --config traceability.yml
+levels: platform, component
+----
+
+A declared role that declares no vocabulary prints nothing and exits successfully.
+Pass `--json` for a single JSON object:
+
+[source,bash]
+----
+npx antora-tracer role-metadata requirement --json --config traceability.yml
+----
+
+The object carries `role` and, when the role declares vocabulary, `metadata`; the field is omitted for a role that declares none:
+
+[source,json]
+----
+{
+  "role": "requirement",
+  "metadata": {
+    "levels": ["platform", "component"]
+  }
+}
+----
+
+Values resolve through the preset `extends` chain, so a vocabulary a preset declares is reported for a project that does not restate it.
+
+[width=100%, cols="25,15,60"]
+|===
+| Option | Type | Description
+
+| `<role>`
+| string (argument)
+| The declared role whose vocabulary to report (positional)
+
+| `--json`
+| flag
+| Output a single JSON object (`role`, and `metadata` when declared) instead of the prose lines
+|===
+
+A role the configuration does not declare exits non-zero and names the roles it does declare, so a misspelled role is not reported as an empty vocabulary.
+A declared role with no vocabulary exits successfully.
+`role-guidance <role> --json` reports the same `metadata` field for a role that also has guidance.
+
 == query
 
 Query the traceability graph directly from the command line — no Antora build required.

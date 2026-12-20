@@ -2,7 +2,7 @@
 
 ### Requirement: A role's vocabulary is reportable without guidance
 
-The CLI SHALL provide a `role-metadata [role]` command that resolves the named role's declared vocabulary through the preset `extends` chain and reports it, whether or not the role declares a guidance entry.
+The CLI SHALL provide a `role-metadata <role>` command that resolves the named role's declared vocabulary through the preset `extends` chain and reports it, whether or not the role declares a guidance entry.
 The command SHALL accept `--json`, and with it SHALL write a single JSON object to standard output carrying the role and its declared vocabulary as `metadata`.
 The prose form SHALL write one `key: value` line per declared key, in the configuration's key order, with a list value joined by `, `.
 A role that declares no vocabulary SHALL be reported as declaring none rather than as an error.

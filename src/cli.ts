@@ -1285,6 +1285,23 @@ program
     }
   });
 
+/**
+ * The vocabulary a role declares, or undefined when it declares none.
+ *
+ * Both reports read it from here, so `role-guidance --json` and `role-metadata`
+ * cannot disagree about what the resolved configuration holds.
+ */
+function roleVocabulary(
+  config: {
+    roleMetadata?: Record<string, Record<string, string | string[]>>;
+  },
+  role: string,
+): Record<string, string | string[]> | undefined {
+  const vocabulary = config.roleMetadata?.[role.toLowerCase()];
+  if (!vocabulary || Object.keys(vocabulary).length === 0) return undefined;
+  return vocabulary;
+}
+
 program
   .command("role-guidance <role>")
   .description("Resolve and report authoring guidance for a role")
@@ -1318,8 +1335,8 @@ program
         if (guidance.idPrefix) {
           result.idPrefix = guidance.idPrefix;
         }
-        const metadata = config.roleMetadata?.[role.toLowerCase()];
-        if (metadata && Object.keys(metadata).length > 0) {
+        const metadata = roleVocabulary(config, role);
+        if (metadata) {
           result.metadata = metadata;
         }
         if (options.content && guidance.page) {
@@ -1335,6 +1352,60 @@ program
       if (options.content && guidance.page) {
         console.log("");
         console.log(readFileSync(guidance.page, "utf8"));
+      }
+    } catch (error: any) {
+      throw asCliError(error);
+    }
+  });
+
+program
+  .command("role-metadata <role>")
+  .description("Report a role's declared vocabulary (roleMetadata)")
+  .option("--json", "Output the resolved vocabulary as a JSON object")
+  .action(async (role: string, options: any) => {
+    try {
+      const extension = await createExtension(options);
+      const config = extension.configLoader?.getConfig();
+      if (!config) {
+        throw new CliError({
+          cls: "internal",
+          code: "configuration-not-loaded",
+          message: "Error: configuration not loaded",
+        });
+      }
+
+      // The role must be declared: a vocabulary is a role's property, and a
+      // misspelled role would otherwise report an empty vocabulary rather than
+      // the mistake. The message names the roles the configuration declares.
+      const name = role.toLowerCase();
+      const declaredRoles = (config.roles ?? []).map((entry) =>
+        entry.toLowerCase(),
+      );
+      if (!declaredRoles.includes(name)) {
+        throw new CliError({
+          cls: "expected",
+          code: "role-metadata-unknown-role",
+          message: `Role '${role}' is not declared by the configuration. Declared roles: ${declaredRoles.join(", ")}`,
+          context: { role: name, roles: declaredRoles },
+        });
+      }
+
+      const metadata = roleVocabulary(config, name);
+      if (options.json) {
+        const result: Record<string, unknown> = { role: name };
+        if (metadata) {
+          result.metadata = metadata;
+        }
+        console.log(JSON.stringify(result, null, 2));
+        return;
+      }
+
+      // A role that declares nothing prints nothing and exits successfully:
+      // the absence of a vocabulary is a fact about the project, not a failure.
+      for (const [key, value] of Object.entries(metadata ?? {})) {
+        console.log(
+          `${key}: ${Array.isArray(value) ? value.join(", ") : value}`,
+        );
       }
     } catch (error: any) {
       throw asCliError(error);

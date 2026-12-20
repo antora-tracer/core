@@ -1,0 +1,95 @@
+= ADR-023: Role guidance merges per key, and a role's vocabulary has its own report
+:keywords: adr, architecture, decision, configuration, guidance, vocabulary, cli
+
+*Status*: accepted +
+*Deciders*: Richard Attermeyer +
+*Date*: 2026-12-20
+
+== Context and Problem Statement
+
+`roleGuidance.<role>` holds two keys — a `page` and an advisory `idPrefix` — and `mergeConfig` combined the `extends` chain per role only, by spreading the derived entry over the base entry.
+The `role-guidance` capability states the section merges "the same way `relations` does", and `relations` merges per role *and* per key, as the `roleMetadata` added in ADR-022 does.
+Measured at 0.43.0: a project extending `requirements-engineering` that declared only `roleGuidance.requirement.page` reported `{"role":"requirement","page":"…"}` — the preset's `idPrefix: REQ` was gone — while the same project declaring no `roleGuidance` reported `REQ`.
+A project that adopted a preset's convention and pointed one role at its own page had to restate the prefix, and the two copies could drift.
+
+The second half is where a vocabulary is reported.
+`roleMetadata` reached the CLI only inside `role-guidance <role> --json`, which failed with `role-guidance-not-found` before it looked at the vocabulary.
+A role that declares vocabulary and no guidance page — a project-declared role, or a role whose page lives elsewhere — therefore had no way to report what it declared, and a consumer that needed vocabulary alone parsed the configuration file itself, resolving `extends` by hand or not at all.
+The question: how does core complete these two capabilities without widening the guidance report's contract or teaching it what vocabulary means?
+
+== Decision Drivers
+
+* The capability's own text is the contract: a section that says it merges like `relations` must merge per key
+* One resolved value per fact: two reports of a vocabulary must not be able to disagree
+* A project must be able to decline an inherited convention, or the merge traps it in one
+* A misspelled role must fail loudly, not answer with an empty vocabulary
+* `role-guidance`'s documented error and report shape are consumed by tracer-spec; widening them breaks a caller's expectations
+
+== Considered Options
+
+* Merge `roleGuidance` per role and per key, with an empty `idPrefix` as the clear, and answer vocabulary through a new `role-metadata <role>` command
+* Merge per key and widen `role-guidance` to answer for a role with no guidance
+* Merge per key and add a `--vocabulary` flag to `role-guidance`
+* Leave per-role merge in place and document it
+
+== Decision Outcome
+
+Chosen option: the entry merges per role and per key, an explicitly empty `idPrefix` clears an inherited one, and `role-metadata <role> [--json]` reports a role's declared vocabulary.
+
+The merge matches `roleMetadata` and `relations`: the derived entry's keys are applied over the base entry's keys, at every step of the chain.
+An empty `idPrefix` is the clear, because a derived configuration can then drop a convention it does not follow without dropping the page it does need.
+Normalization keeps that empty string rather than dropping the key, so the merge can tell "declared empty" from "never named" — and every reader already tests the value for truthiness, so the clear needs no consumer change.
+An empty `page` is treated as no page and never erases the base's, because a guidance entry without a page is meaningless; clearing a page is not defined.
+
+Vocabulary gets its own command rather than a wider guidance report.
+`role-guidance` asks what the authoring guidance says; `role-metadata` asks what the role declares.
+Keeping them separate means a role without guidance can still answer the second question, and it leaves `role-guidance-not-found` and the guidance JSON shape untouched for the consumer that reads them.
+Both reports read one resolver function, so they cannot disagree about a value.
+
+The command requires the role argument and fails for a role the configuration does not declare, naming the roles it does.
+A vocabulary is a role's property, and an unknown role would otherwise be indistinguishable from a role that declares nothing.
+
+=== Positive Consequences
+
+* A project that points one role at its own page keeps the preset's `idPrefix` and restates nothing
+* A project that follows a different convention drops the inherited prefix with one empty value
+* Vocabulary is answerable for every declared role, so a consumer no longer parses the configuration to find it
+* The two vocabulary reports resolve through one function, so they cannot drift
+
+=== Negative Consequences
+
+* A project that relied on the wholesale replacement to lose a preset's `idPrefix` now keeps it, and must clear it explicitly
+* Clearing a prefix is also the one thing that silences the `id-prefix-mismatch` lint rule for that role, because the rule reads the resolved `idPrefix`; a project that clears one trades the convention check for the choice
+* The clear is one character wide, so it is easy to overlook in a diff — the reference names it as the only clear and shows it once
+* Two commands report the same field, which is a second place a reader can look; the reference states that both read the resolved configuration
+
+== Pros and Cons of the Options
+
+=== Per-key merge with a separate `role-metadata` command
+
+* Good, because it implements what the capability already states and leaves both command contracts intact
+* Good, because the vocabulary question is answerable exactly when the guidance question is not
+* Bad, because the clear needs a spelling (`idPrefix: ''`) rather than a natural absent value
+
+=== Per-key merge with a widened `role-guidance`
+
+* Good, because one command answers both questions and there is no new surface
+* Bad, because "no guidance page exists" and "no guidance but vocabulary exists" become the same JSON shape, distinguishable only by the caller knowing which fields to expect
+* Bad, because the `role-guidance-not-found` error that tracer-spec consumes would have to change meaning
+
+=== A `--vocabulary` flag on `role-guidance`
+
+* Good, because it is additive to the existing command
+* Bad, because the flag is the widening with a longer name, and it still routes vocabulary through a command about guidance pages
+
+=== Leave per-role merge and document it
+
+* Good, because no code changes and no behavior moves
+* Bad, because the code contradicts a capability a consumer reads, and the workaround — restating the prefix — drifts from the preset's value
+
+== Links
+
+* Change: `openspec/changes/role-guidance-merge-and-metadata-report/` — proposal, design, and the two capability deltas
+* Implementation: `src/config/TraceabilityConfig.ts` (the `roleGuidance` merge and the empty-`idPrefix` clear), `src/cli.ts` (`roleVocabulary`, `role-metadata`)
+* Reference: `reference/configuration.adoc` — "`roleGuidance`" and "`roleMetadata`"; `reference/cli.adoc` — "role-guidance" and "role-metadata"
+* Supersedes nothing; extends the decision in xref:explanation/adr/0022-opaque-role-vocabulary-and-named-gates.adoc[ADR-022]
