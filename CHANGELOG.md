@@ -2,6 +2,14 @@
 
 All notable changes to the Antora Requirements Traceability Extension.
 
+## [0.43.1] — 2026-12-21
+
+### Fixed
+- Link groups and the published `graph.json` now follow the graph's content and its configuration instead of the order content files happened to be processed, so two builds of one tree no longer render the same items in different orders or publish different snapshot bytes (59 of 72 changes items in tracer-spec differed between builds). `snapshotPayload` sorts items by stable identity and relationships by their endpoint/type key, and the extension's `graph.json` writer emits that payload; `buildRelationGroups` orders groups by `getDeclaredRelationOrder`, which ranks each declared pair once and shares the position with its `reverse`, so an outgoing group and its incoming counterpart rank alike, undeclared types sort last alphabetically, and `traceability-order: relation-type` still means alphabetical with `target-title` ties broken on id. Backported from the 0.44.0 line.
+
+### Changed
+- Republished the 0.43 line: `v0.43.0` was tagged on a feature commit rather than a release commit, and the `v0.43.x` maintenance branch carried `main`'s `version: main` + `prerelease: true` in place of the refname projection, so the branch could not derive its own component version.
+
 ## [0.43.0] — 2026-12-20
 
 ### Added
