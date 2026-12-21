@@ -9,6 +9,7 @@ All notable changes to the Antora Requirements Traceability Extension.
 
 ### Fixed
 - `roleGuidance` merged through `extends` per role, so a project that declared only a role's `page` lost the preset's `idPrefix`: `role-guidance requirement --json` reported no `idPrefix` against `requirements-engineering`. The section now merges per role and per key, as the capability states and as `roleMetadata` and `relations` already did, so an entry overrides only the keys it declares. Declaring `idPrefix` as an empty string clears an inherited prefix — the only clear a `roleGuidance` entry has — and an entry that declares no `page` keeps the base's.
+- Link groups and the published `graph.json` no longer depend on the order content files happened to be processed. Registration order followed that order, so two builds of one tree rendered the same items in different orders (59 of 72 changes items in tracer-spec) and published different `graph.json` bytes. `snapshotPayload` sorts items by stable identity and relationships by their endpoint/type key, and the extension's `graph.json` writer emits that payload, dropping the duplicated unsorted copy; `buildRelationGroups` orders groups by `getDeclaredRelationOrder`, which ranks each declared pair once and shares the position with its `reverse`, so an outgoing group and its incoming counterpart rank alike, while undeclared types sort last alphabetically and `traceability-order: relation-type` still means alphabetical with `target-title` ties broken on id.
 
 ## [0.43.0] — 2026-12-20
 
