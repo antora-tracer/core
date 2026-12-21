@@ -2,7 +2,7 @@
 
 All notable changes to the Antora Requirements Traceability Extension.
 
-## [0.44.0] — 2026-12-20
+## [0.44.0] — 2026-12-21
 
 ### Added
 - `antora-tracer role-metadata <role> [--json]` reports the vocabulary a role declares under `roleMetadata` for any declared role, whether or not it has a guidance page. The prose form prints one `key: value` line per declared key, a list joined by `, `; `--json` writes `{ role, metadata }` and omits `metadata` for a role that declares none. A role the configuration does not declare fails, naming the roles it does declare.
