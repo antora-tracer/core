@@ -23,6 +23,7 @@ import {
   type LinkDisplayPolicy,
   toConfigDot,
 } from "./config/TraceabilityConfig.js";
+import { SNAPSHOT_FORMAT, snapshotPayload } from "./GraphSnapshot.js";
 import { findItemBlocks as sharedFindItemBlocks } from "./ItemBlockBounds.js";
 import {
   createIncludeResolver,
@@ -867,12 +868,28 @@ export class AntoraTraceabilityExtension {
     if (grouped.size === 0) return [];
 
     const groupEntries = Array.from(grouped.entries());
-    if (order === "relation-type")
+    if (order === "relation-type") {
       groupEntries.sort((a, b) => a[0].localeCompare(b[0]));
+    } else {
+      // Group order must not be registration order: that follows the order
+      // content files were processed, so two builds of one tree differ. Sort
+      // by the configuration's declared relation order, undeclared types last.
+      const declared =
+        this.traceability!.configLoader?.getDeclaredRelationOrder();
+      const undeclared = Number.MAX_SAFE_INTEGER;
+      groupEntries.sort(
+        (a, b) =>
+          (declared?.get(a[0].toLowerCase()) ?? undeclared) -
+            (declared?.get(b[0].toLowerCase()) ?? undeclared) ||
+          a[0].localeCompare(b[0]),
+      );
+    }
     for (const [, items] of groupEntries) {
       if (order === "target-id") items.sort((a, b) => a.id.localeCompare(b.id));
       else if (order === "target-title")
-        items.sort((a, b) => a.title.localeCompare(b.title));
+        items.sort(
+          (a, b) => a.title.localeCompare(b.title) || a.id.localeCompare(b.id),
+        );
     }
     return groupEntries;
   }
@@ -1880,20 +1897,19 @@ export class AntoraTraceabilityExtension {
   }
 
   /**
-   * Serialize the current (per-version) graph to the canonical snapshot format.
-   * `pubUrl` is excluded — it embeds the version segment and is recomputable
-   * from `component` + `module` + `sourceFile`. `sourceRoot` is excluded too:
-   * it is an absolute build-machine directory and must not reach a published
-   * artifact.
+   * Serialize the current (per-version) graph to the canonical snapshot format,
+   * stamped with the component and version. `snapshotPayload` drops the
+   * recomputable `pubUrl` and the machine-specific `sourceRoot`, and orders
+   * both lists canonically, so two builds of one tree publish equal bytes.
    */
   private serializeGraphSnapshot(component: string, version: string): string {
-    const graph = this.traceability!.graph;
-    const items = graph
-      .getAllItems()
-      .map(({ pubUrl: _pubUrl, sourceRoot: _sourceRoot, ...item }) => item);
-    const relationships = graph.getAllRelationships();
     return JSON.stringify(
-      { format: 1, component, version, items, relationships },
+      {
+        format: SNAPSHOT_FORMAT,
+        component,
+        version,
+        ...snapshotPayload(this.traceability!.graph),
+      },
       null,
       2,
     );

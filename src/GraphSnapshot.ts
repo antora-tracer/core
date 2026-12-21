@@ -5,7 +5,7 @@
  */
 
 import type { TraceabilityGraph } from "./TraceabilityGraph.js";
-import type { Item, ItemRelationship } from "./types.js";
+import { type Item, type ItemRelationship, itemIdentity } from "./types.js";
 
 /** Current snapshot schema version. Reject any other value on load. */
 export const SNAPSHOT_FORMAT = 1;
@@ -22,19 +22,59 @@ export interface GraphSnapshot {
 }
 
 /**
- * Serialize a graph to the canonical snapshot format. Items keep their scope
- * fields (`component`, `module`, `version`) but drop the per-page `pubUrl`,
- * which embeds the version segment and is recomputable. The content-source
- * `sourceRoot` is dropped too: it is an absolute build-machine directory, and
- * a snapshot must stay machine-independent so two harvests remain comparable.
+ * Order key for a relationship: endpoints, then type, then the fields that
+ * tell otherwise-equal edges apart. Without it the array keeps registration
+ * order, which follows the order content files were processed.
+ *
+ * ponytail: identity fields only; two edges equal in every one of them are
+ * indistinguishable, so their relative order stays registration order.
  */
-export function serializeSnapshot(graph: TraceabilityGraph): string {
+function relationshipKey(rel: ItemRelationship): string {
+  return [
+    rel.fromIdentity ?? rel.fromId,
+    rel.type,
+    rel.targetIdentity ?? rel.targetId,
+    rel.inverseOf ?? "",
+    rel.id,
+    rel.sourceFile ?? "",
+    String(rel.line ?? 0),
+  ].join("\u0000");
+}
+
+/**
+ * The snapshot payload: items and relationships in a build-independent order,
+ * dropping the per-page `pubUrl` (which embeds the version segment and is
+ * recomputable) and the content-source `sourceRoot` (an absolute
+ * build-machine directory — a snapshot must stay machine-independent so two
+ * harvests remain comparable).
+ *
+ * Registration order follows the order content files were processed, so both
+ * lists are sorted here: an unsorted snapshot differs between two builds of
+ * one tree, and this artifact is published for users to diff. Items sort by
+ * stable identity, which the graph keeps unique; relationships by
+ * {@link relationshipKey}.
+ */
+export function snapshotPayload(graph: TraceabilityGraph): {
+  items: Item[];
+  relationships: ItemRelationship[];
+} {
   const items = graph
     .getAllItems()
-    .map(({ pubUrl: _pubUrl, sourceRoot: _sourceRoot, ...item }) => item);
-  const relationships = graph.getAllRelationships();
+    .map(({ pubUrl: _pubUrl, sourceRoot: _sourceRoot, ...item }) => item)
+    .sort((a, b) => itemIdentity(a).localeCompare(itemIdentity(b)));
+  const relationships = [...graph.getAllRelationships()].sort((a, b) =>
+    relationshipKey(a).localeCompare(relationshipKey(b)),
+  );
+  return { items, relationships };
+}
+
+/**
+ * Serialize a graph to the canonical snapshot format, in the payload order
+ * {@link snapshotPayload} defines.
+ */
+export function serializeSnapshot(graph: TraceabilityGraph): string {
   return JSON.stringify(
-    { format: SNAPSHOT_FORMAT, items, relationships },
+    { format: SNAPSHOT_FORMAT, ...snapshotPayload(graph) },
     null,
     2,
   );

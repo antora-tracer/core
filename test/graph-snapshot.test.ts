@@ -86,6 +86,46 @@ describe("serializeSnapshot", () => {
     expect(it).to.not.have.property("pubUrl");
   });
 
+  it("serializes one graph identically whatever order it was populated in", () => {
+    // Registration order follows the order content files were processed, so an
+    // unsorted snapshot differs between two builds of one tree — and graph.json
+    // is published for users to diff.
+    const items = [
+      item("REQ-001", "requirement"),
+      item("ARC-001", "architecture"),
+      item("DES-001", "design"),
+    ];
+    const rels = [
+      rel("DES-001", "REQ-001", "realizes"),
+      rel("REQ-001", "ARC-001", "addresses"),
+      rel("ARC-001", "REQ-001", "realizes"),
+    ];
+
+    const forward = serializeSnapshot(build(items, rels));
+    const reversed = serializeSnapshot(
+      build([...items].reverse(), [...rels].reverse()),
+    );
+
+    expect(reversed).to.equal(forward);
+    // Canonical, not merely equal: each list sorts by its own key.
+    const snapshot = JSON.parse(forward) as {
+      items: Item[];
+      relationships: ItemRelationship[];
+    };
+    expect(snapshot.items.map((i) => i.id)).to.deep.equal([
+      "ARC-001",
+      "DES-001",
+      "REQ-001",
+    ]);
+    expect(
+      snapshot.relationships.map((r) => `${r.fromId} ${r.type} ${r.targetId}`),
+    ).to.deep.equal([
+      "ARC-001 realizes REQ-001",
+      "DES-001 realizes REQ-001",
+      "REQ-001 addresses ARC-001",
+    ]);
+  });
+
   it("drops a recorded source root from the serialized snapshot", () => {
     const root = mkdtempSync(join(tmpdir(), "snapshot-root-"));
     try {
