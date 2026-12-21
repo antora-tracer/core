@@ -257,7 +257,7 @@ tracer:links[]
 | Preconditions | The project configures `idAllocation.endpoint` to a shared allocator And the team member has network access to it
 | Trigger | Team member needs a new ID for a traceable item while other branches may be allocating IDs for the same prefix concurrently
 | Basic Flow |
-. Team member runs `antora-tracer next-id --prefix <PREFIX>` with a configured allocator
+. Team member runs `antora-tracer next-id --prefix <PREFIX> <playbook>` with a configured allocator
 . The CLI requests the next ID for the prefix from the shared allocator
 . The allocator atomically increments its counter for the prefix And returns a unique, zero-padded ID
 . Team member writes the item with the returned ID

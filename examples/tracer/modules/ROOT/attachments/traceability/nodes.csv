@@ -213,7 +213,7 @@ UC-015,UC-015,,,UC-015 — Team member allocates a collision-free item ID,use_ca
 | Preconditions | The project configures `idAllocation.endpoint` to a shared allocator And the team member has network access to it
 | Trigger | Team member needs a new ID for a traceable item while other branches may be allocating IDs for the same prefix concurrently
 | Basic Flow |
-. Team member runs `antora-tracer next-id --prefix <PREFIX>` with a configured allocator
+. Team member runs `antora-tracer next-id --prefix <PREFIX> <playbook>` with a configured allocator
 . The CLI requests the next ID for the prefix from the shared allocator
 . The allocator atomically increments its counter for the prefix And returns a unique, zero-padded ID
 . Team member writes the item with the returned ID
@@ -745,8 +745,8 @@ supersedes:REQ-129[]
 Source: openspec/specs/bidirectional-relationship-merge/spec.md
 
 tracer:links[]"""
-REQ-220,REQ-220,,,REQ-220 — No second edge is stored for a complementary pair,requirement,,requirements.adoc,"""If a newly added relationship forms a complementary pair with an existing relationship, then the system SHALL NOT store a second edge.
-The canonical primary edge is retained with its original metadata (sourceFile, line), and no warning is emitted.
+REQ-220,REQ-220,,,REQ-220 — No second edge is stored for a complementary pair,requirement,,requirements.adoc,"""If a newly added relationship forms a complementary pair with an existing relationship, then the system SHALL NOT store a second edge. The canonical primary edge is retained with its original metadata (sourceFile, line), and no warning is emitted.
+
 Merging is driven by the `reverse` declaration in `relations` (config).
 
 supersedes:REQ-129[]
@@ -787,12 +787,12 @@ REQ-337,REQ-337,,,REQ-337 — Sibling results include supersession status,requir
 Source: openspec/specs/functional-siblings/spec.md
 
 traceability:links[]"""
-REQ-336,REQ-336,,,REQ-336 — Item headers support role classes and an ID,requirement,,requirements.adoc,"""The system SHALL recognize `[.tracer#ID, item, ...]` as an item declaration equivalent to `[#ID, item, ...]` with respect to the item's ID, role, title, status, additional attributes, content, and relationships. Existing `[#ID, item, ...]` declarations SHALL remain supported.
+REQ-336,REQ-336,,,REQ-336 — Item headers support role classes and an ID,requirement,,requirements.adoc,"""The system SHALL recognize `[.class#ID, item, ...]` as an item declaration equivalent to `[#ID, item, ...]` with respect to the item's ID, role, title, status, additional attributes, content, and relationships, for any single role class and for multiple role classes in one header (for example `[.tracer.status-draft#ID, item, ...]`). The recognized set of prefixes SHALL NOT be limited to the `tracer` role. Existing `[#ID, item, ...]` and `[.tracer#ID, item, ...]` declarations SHALL remain supported.
 
 Source: openspec/specs/item-header-syntax/spec.md
 
 traceability:links[]"""
-REQ-335,REQ-335,,,REQ-335 — Role-class headers work across item processing,requirement,,requirements.adoc,"""The system SHALL treat the tracer-role header as an item declaration in every processing path that recognizes, transforms, renders, or locates item blocks, including Antora relationship rendering and CLI item lifecycle operations.
+REQ-335,REQ-335,,,REQ-335 — Role-class headers work across item processing,requirement,,requirements.adoc,"""The system SHALL treat an item header carrying any role-class prefix as an item declaration in every processing path that recognizes, transforms, renders, or locates item blocks, including Antora relationship rendering, superseded-item rendering, and CLI item lifecycle operations.
 
 Source: openspec/specs/item-header-syntax/spec.md
 
@@ -802,7 +802,9 @@ REQ-370,REQ-370,,,REQ-370 — Items support header tags,requirement,,requirement
 Source: openspec/specs/item-metadata-filtering/spec.md
 
 traceability:links[]"""
-REQ-371,REQ-371,,,REQ-371 — Matrix definitions filter rows by item metadata,requirement,,requirements.adoc,"""A matrix definition MAY specify a row filter expression. The matrix SHALL include only current items of the configured row role for which the expression evaluates to true. If no row filter is configured, row selection SHALL remain unchanged. The expression SHALL support status equality/inequality and tag membership tests combined with logical `and`, `or`, and parentheses. Evaluation SHALL NOT execute arbitrary code.
+REQ-371,REQ-371,,,REQ-371 — Matrix definitions filter rows by item metadata,requirement,,requirements.adoc,"""A matrix definition MAY specify a row filter expression. The matrix SHALL include only current items of the configured row role for which the expression evaluates to true. If no row filter is configured, row selection SHALL remain unchanged. The expression SHALL support status equality/inequality, tag membership tests, and attribute equality/inequality tests on any attribute the item declares, combined with logical `and`, `or`, `not`, and parentheses. Evaluation SHALL NOT execute arbitrary code.
+
+For an attribute test, the item SHALL match equality when it declares that attribute with that value and SHALL NOT match when it does not declare the attribute; it SHALL match inequality when it declares a different value or declares no such attribute.
 
 Source: openspec/specs/item-metadata-filtering/spec.md
 
@@ -827,86 +829,86 @@ REQ-375,REQ-375,,,REQ-375 — Status class emission does not alter item semantic
 Source: openspec/specs/item-status-classes/spec.md
 
 traceability:links[]"""
-REQ-367,REQ-367,,,REQ-367 — One accessor reports an item block's bounds,requirement,,requirements.adoc,"""The system SHALL expose a single function that, given source content and the position of an item header, returns that item block's bounds. The function SHALL be exported from the package's public entry point and SHALL be the only block-locating implementation in the package.
+REQ-367,REQ-367,,,REQ-367 — One accessor reports an item block's bounds,requirement,,requirements.adoc,"""The system SHALL expose a single function that, given source content and the position of an item
+header, returns that item block's bounds. The function SHALL be exported from the package's public
+entry point and SHALL be the only block-locating implementation in the package.
 
 Source: openspec/specs/item-block-bounds/spec.md
 
 traceability:links[]"""
-REQ-368,REQ-368,,,REQ-368 — Bounds follow the parser's block grammar,requirement,,requirements.adoc,"""The accessor SHALL accept the same item-block forms the parser accepts, and SHALL NOT report bounds for text the parser does not treat as an item block.
+REQ-368,REQ-368,,,REQ-368 — Bounds follow the parser's block grammar,requirement,,requirements.adoc,"""The accessor SHALL accept the same item-block forms the parser accepts, and SHALL NOT report bounds
+for text the parser does not treat as an item block.
 
 Source: openspec/specs/item-block-bounds/spec.md
 
 traceability:links[]"""
-REQ-369,REQ-369,,,REQ-369 — Bounds are the shared implementation for consumers,requirement,,requirements.adoc,"""Consumers that locate, move, or delete item blocks SHALL obtain block bounds from this accessor rather than maintaining their own scan of the content.
+REQ-369,REQ-369,,,REQ-369 — Bounds are the shared implementation for consumers,requirement,,requirements.adoc,"""Consumers that locate, move, or delete item blocks SHALL obtain block bounds from this accessor
+rather than maintaining their own scan of the content.
 
 Source: openspec/specs/item-block-bounds/spec.md
 
 traceability:links[]"""
-REQ-044,REQ-044,,,REQ-044 — traceability:outgoing[] macro renders outgoing links,requirement,,requirements.adoc,"""The system SHALL provide a `tracer:outgoing[]` macro that expands to a formatted list of all outgoing relationships for the enclosing item.
-
+REQ-044,REQ-044,,,REQ-044 — traceability:outgoing[] macro renders outgoing links,requirement,,requirements.adoc,"""The system SHALL provide a `traceability:outgoing[]` macro (formerly `traceability:links[]`) that expands to a formatted list of all outgoing relationships for the enclosing item.
 Source: openspec/specs/traceability-links-macro/spec.md"""
-REQ-146,REQ-146,,,REQ-146 — Empty-state message when item has no outgoing relationships,requirement,,requirements.adoc,"""If the enclosing item has no outgoing relationships, then the `tracer:outgoing[]` macro SHALL render a configurable empty-state message controlled by the `:traceability-empty:` document attribute.
+REQ-146,REQ-146,,,REQ-146 — Empty-state message when item has no outgoing relationships,requirement,,requirements.adoc,"""If the enclosing item has no outgoing relationships, then the `traceability:outgoing[]` macro SHALL render a configurable empty-state message controlled by the `:traceability-empty:` document attribute.
 
 Source: openspec/specs/traceability-links-macro/spec.md
 
 tracer:links[]"""
-REQ-055,REQ-055,,,REQ-055 — traceability:incoming[] macro renders incoming links,requirement,,requirements.adoc,"""The system SHALL provide a `tracer:incoming[]` macro that expands to a formatted list of all relationships pointing to the enclosing item (reverse relationships).
+REQ-055,REQ-055,,,REQ-055 — traceability:incoming[] macro renders incoming links,requirement,,requirements.adoc,"""The system SHALL provide a `traceability:incoming[]` macro that expands to a formatted list of all relationships pointing to the enclosing item (reverse relationships).
+Source: openspec/specs/incoming-links-macro/spec.md
+
+tracer:links[]"""
+REQ-104,REQ-104,,,REQ-104 — traceability:links[] macro renders combined outgoing and incoming links,requirement,,requirements.adoc,"""The system SHALL provide a `traceability:links[]` macro that expands to a combined list of all outgoing and incoming relationships for the enclosing item, with outgoing groups rendered first followed by incoming groups.
+Source: openspec/specs/traceability-links-macro/spec.md
+
+tracer:links[]"""
+REQ-045,REQ-045,,,REQ-045 — Opt-in via AsciiDoc attribute,requirement,,requirements.adoc,"""The system SHALL use the resolved `:traceability-links:` attribute to determine whether relationship links are rendered. When truthy, the system SHALL automatically render combined outgoing and incoming relationship links for each page item that has no explicit relationship-rendering macro. For page items, a page-header value overrides the component value. For items defined in partials, the partial component's value governs and an including page's header SHALL NOT override it. Explicit rendering macros SHALL expand without automatic output being added to that item. When the resolved attribute is absent or falsy, explicit relationship-rendering macros SHALL be stripped from rendered output and automatic links SHALL NOT be added.
+
+Source: openspec/specs/traceability-links-macro/spec.md
+
+tracer:links[]"""
+REQ-100,REQ-100,,,REQ-100 — Inline macros suppressed when links macros are active,requirement,,requirements.adoc,"""When `:traceability-links:` is enabled, the system SHALL suppress the individual rendering of inline relationship macros within item blocks that contain a `traceability:outgoing[]` or `traceability:incoming[]` macro.
+
+Source: openspec/specs/traceability-links-macro/spec.md
+
+tracer:links[]"""
+REQ-047,REQ-047,,,REQ-047 — Configurable display style,requirement,,requirements.adoc,"""The system SHALL support configurable display styles via the `:traceability-style:` document attribute for both `traceability:outgoing[]` and `traceability:incoming[]` macros.
+
+Source: openspec/specs/traceability-links-macro/spec.md
+
+tracer:links[]"""
+REQ-048,REQ-048,,,REQ-048 — Configurable sort order,requirement,,requirements.adoc,"""The system SHALL support configurable sort order via the `:traceability-order:` document attribute for both `traceability:outgoing[]` and `traceability:incoming[]` macros, defaulting to sort by target ID for outgoing and source ID for incoming.
+
+Source: openspec/specs/traceability-links-macro/spec.md
+
+tracer:links[]"""
+REQ-102,REQ-102,,,REQ-102 — Collapsible list-style output via document attribute,requirement,,requirements.adoc,"""The system SHALL support a `:traceability-collapsible:` document attribute that, when truthy with list style, wraps all relation-type groups rendered for an item in one `[%collapsible]` AsciiDoc block titled `Links`. Each relation type SHALL remain a heading above its related links inside the block.
+
+Source: openspec/specs/traceability-links-macro/spec.md
+
+tracer:links[]"""
+REQ-064,REQ-064,,,REQ-064 — Incoming macro respects document attributes,requirement,,requirements.adoc,"""The system SHALL gate `traceability:incoming[]` expansion on the same `:traceability-links:` document attribute as the outgoing macro.
 
 Source: openspec/specs/incoming-links-macro/spec.md
 
 tracer:links[]"""
-REQ-104,REQ-104,,,REQ-104 — traceability:links[] macro renders combined outgoing and incoming links,requirement,,requirements.adoc,"""The system SHALL provide a `tracer:links[]` macro that expands to a combined list of all outgoing and incoming relationships for the enclosing item, with outgoing groups rendered first followed by incoming groups.
-
-Source: openspec/specs/traceability-links-macro/spec.md
-
-tracer:links[]"""
-REQ-045,REQ-045,,,REQ-045 — Opt-in via AsciiDoc attribute,requirement,,requirements.adoc,"""The system SHALL only expand `tracer:outgoing[]` and `tracer:incoming[]` when the `:traceability-links:` document attribute is set to a truthy value.
-
-Source: openspec/specs/traceability-links-macro/spec.md
-
-tracer:links[]"""
-REQ-100,REQ-100,,,REQ-100 — Inline macros suppressed when links macros are active,requirement,,requirements.adoc,"""When `:traceability-links:` is enabled, the system SHALL suppress the individual rendering of inline relationship macros within item blocks that contain a `tracer:outgoing[]` or `tracer:incoming[]` macro.
-
-Source: openspec/specs/traceability-links-macro/spec.md
-
-tracer:links[]"""
-REQ-047,REQ-047,,,REQ-047 — Configurable display style,requirement,,requirements.adoc,"""The system SHALL support configurable display styles via the `:traceability-style:` document attribute for both `tracer:outgoing[]` and `tracer:incoming[]` macros.
-
-Source: openspec/specs/traceability-links-macro/spec.md
-
-tracer:links[]"""
-REQ-048,REQ-048,,,REQ-048 — Configurable sort order,requirement,,requirements.adoc,"""The system SHALL support configurable sort order via the `:traceability-order:` document attribute for both `tracer:outgoing[]` and `tracer:incoming[]` macros, defaulting to sort by target ID for outgoing and source ID for incoming.
-
-Source: openspec/specs/traceability-links-macro/spec.md
-
-tracer:links[]"""
-REQ-102,REQ-102,,,REQ-102 — Collapsible list-style output via document attribute,requirement,,requirements.adoc,"""The system SHALL support a `:traceability-collapsible:` document attribute that, when set to a truthy value, wraps each relation-type group in list-style output in a `[%collapsible]` AsciiDoc block.
-
-Source: openspec/specs/traceability-links-macro/spec.md
-
-tracer:links[]"""
-REQ-064,REQ-064,,,REQ-064 — Incoming macro respects document attributes,requirement,,requirements.adoc,"""The system SHALL gate `tracer:incoming[]` expansion on the same `:traceability-links:` document attribute as the outgoing macro.
+REQ-065,REQ-065,,,REQ-065 — Incoming macro display styles,requirement,,requirements.adoc,"""The system SHALL support the same display styles for `traceability:incoming[]` as for the outgoing macro, via the `:traceability-style:` document attribute.
 
 Source: openspec/specs/incoming-links-macro/spec.md
 
 tracer:links[]"""
-REQ-065,REQ-065,,,REQ-065 — Incoming macro display styles,requirement,,requirements.adoc,"""The system SHALL support the same display styles for `tracer:incoming[]` as for the outgoing macro, via the `:traceability-style:` document attribute.
+REQ-066,REQ-066,,,REQ-066 — Incoming macro sort order,requirement,,requirements.adoc,"""The system SHALL support the same sort orders for `traceability:incoming[]` as for the outgoing macro, via the `:traceability-order:` document attribute, defaulting to sort by source ID.
 
 Source: openspec/specs/incoming-links-macro/spec.md
 
 tracer:links[]"""
-REQ-066,REQ-066,,,REQ-066 — Incoming macro sort order,requirement,,requirements.adoc,"""The system SHALL support the same sort orders for `tracer:incoming[]` as for the outgoing macro, via the `:traceability-order:` document attribute, defaulting to sort by source ID.
+REQ-067,REQ-067,,,REQ-067 — Incoming groups use the reverse relation type,requirement,,requirements.adoc,"""The system SHALL group incoming relationships in `traceability:incoming[]` by the reverse relation type — the declared `reverse` of the relationship's type — so each group heading names the relation from the target item's perspective.
 
 Source: openspec/specs/incoming-links-macro/spec.md
 
 tracer:links[]"""
-REQ-067,REQ-067,,,REQ-067 — Incoming groups use the reverse relation type,requirement,,requirements.adoc,"""The system SHALL group incoming relationships in `tracer:incoming[]` by the reverse relation type — the declared `reverse` of the relationship's type — so each group heading names the relation from the target item's perspective.
-
-Source: openspec/specs/incoming-links-macro/spec.md
-
-tracer:links[]"""
-REQ-070,REQ-070,,,REQ-070 — Incoming macro supports collapsible output,requirement,,requirements.adoc,"""The system SHALL apply the same `:traceability-collapsible:` document attribute to `tracer:incoming[]` output as it does for `tracer:outgoing[]`.
-When enabled, each inverse relation-type group in list-style incoming output SHALL be wrapped in a `[%collapsible]` block.
+REQ-070,REQ-070,,,REQ-070 — Incoming macro supports collapsible output,requirement,,requirements.adoc,"""The system SHALL apply the same `:traceability-collapsible:` document attribute to `traceability:incoming[]` list-style output as for outgoing links. Incoming groups SHALL be included inside the item's single `Links` collapsible block, shared with outgoing groups when present, and SHALL retain their inverse relation-type headings.
 
 Source: openspec/specs/incoming-links-macro/spec.md
 
@@ -923,22 +925,22 @@ supersedes:REQ-103[]
 Source: openspec/specs/traceability-links-macro/spec.md
 
 tracer:links[]"""
-REQ-163,REQ-163,,,REQ-163 — Incoming macro PDF compatibility,requirement,,requirements.adoc,"""The generated output from `tracer:incoming[]` SHALL be standard AsciiDoc constructs — not raw HTML — ensuring compatibility with both HTML and PDF backends.
+REQ-163,REQ-163,,,REQ-163 — Incoming macro PDF compatibility,requirement,,requirements.adoc,"""The generated output from `traceability:incoming[]` SHALL be standard AsciiDoc constructs — not raw HTML — ensuring compatibility with both HTML and PDF backends.
 
 Source: openspec/specs/incoming-links-macro/spec.md
 
 tracer:links[]"""
-REQ-164,REQ-164,,,REQ-164 — Source file not modified by incoming macro,requirement,,requirements.adoc,"""The system SHALL NOT modify the `.adoc` source file on disk when expanding `tracer:incoming[]`.
+REQ-164,REQ-164,,,REQ-164 — Source file not modified by incoming macro,requirement,,requirements.adoc,"""The system SHALL NOT modify the `.adoc` source file on disk when expanding `traceability:incoming[]`.
 
 Source: openspec/specs/incoming-links-macro/spec.md
 
 tracer:links[]"""
-REQ-165,REQ-165,,,REQ-165 — PDF compatibility,requirement,,requirements.adoc,"""The generated output from `tracer:outgoing[]` and `tracer:incoming[]` SHALL use standard AsciiDoc constructs, ensuring compatibility with both HTML and PDF rendering backends.
+REQ-165,REQ-165,,,REQ-165 — PDF compatibility,requirement,,requirements.adoc,"""The generated output from `traceability:outgoing[]` and `traceability:incoming[]` SHALL use standard AsciiDoc constructs, ensuring compatibility with both HTML and PDF rendering backends.
 
 Source: openspec/specs/traceability-links-macro/spec.md
 
 tracer:links[]"""
-REQ-166,REQ-166,,,REQ-166 — Source file not modified,requirement,,requirements.adoc,"""The system SHALL NOT modify the `.adoc` source file on disk when expanding `tracer:outgoing[]` or `tracer:incoming[]`.
+REQ-166,REQ-166,,,REQ-166 — Source file not modified,requirement,,requirements.adoc,"""The system SHALL NOT modify the `.adoc` source file on disk when expanding `traceability:outgoing[]` or `traceability:incoming[]`.
 
 Source: openspec/specs/traceability-links-macro/spec.md
 
@@ -988,17 +990,22 @@ REQ-383,REQ-383,,,REQ-383 — Unknown policy references are rejected,requirement
 Source: openspec/specs/relationship-display-filters/spec.md
 
 traceability:links[]"""
-REQ-394,REQ-394,,,REQ-394 — Inline relationship macros report their own file line,requirement,,requirements.adoc,"""The system SHALL report the source line of a relationship declared by an inline body macro as the 1-based line number, in the source file's own numbering, of the line containing that macro. The reported line SHALL NOT depend on how much leading or interior whitespace the item body contains.
+REQ-394,REQ-394,,,REQ-394 — Inline relationship macros report their own file line,requirement,,requirements.adoc,"""The system SHALL report the source line of a relationship declared by an inline body macro as the
+1-based line number, in the source file's own numbering, of the line containing that macro. The
+reported line SHALL NOT depend on how much leading or interior whitespace the item body contains.
 
 Source: openspec/specs/source-position-fidelity/spec.md
 
 traceability:links[]"""
-REQ-395,REQ-395,,,REQ-395 — Position derivation uses file-absolute offsets,requirement,,requirements.adoc,"""The system SHALL derive a relationship's line from the macro's absolute character offset in the source document, rather than from a line count over the item body with the header line added.
+REQ-395,REQ-395,,,REQ-395 — Position derivation uses file-absolute offsets,requirement,,requirements.adoc,"""The system SHALL derive a relationship's line from the macro's absolute character offset in the
+source document, rather than from a line count over the item body with the header line added.
 
 Source: openspec/specs/source-position-fidelity/spec.md
 
 traceability:links[]"""
-REQ-396,REQ-396,,,REQ-396 — Positional warnings name the authored line,requirement,,requirements.adoc,"""The system SHALL report the file line of the relation's macro in every diagnostic derived from a relationship's position, including `dangling_link` and `invalid_relation` warnings from graph validation and the source line printed by relationship queries.
+REQ-396,REQ-396,,,REQ-396 — Positional warnings name the authored line,requirement,,requirements.adoc,"""The system SHALL report the file line of the relation's macro in every diagnostic derived from a
+relationship's position, including `dangling_link` and `invalid_relation` warnings from graph
+validation and the source line printed by relationship queries.
 
 Source: openspec/specs/source-position-fidelity/spec.md
 
@@ -1013,7 +1020,7 @@ REQ-117,REQ-117,,,REQ-117 — Cross-module and cross-component xref includes cor
 Source: openspec/specs/cross-module-xref/spec.md
 
 tracer:links[]"""
-REQ-119,REQ-119,,,REQ-119 — Cross-module and cross-component xref resolution,requirement,,requirements.adoc,"""When an item in one module has relationships to items in other modules or components, the `tracer:outgoing[]` and `tracer:incoming[]` macros SHALL generate xrefs with the correct Antora prefix (`component:module:` or `module:`) so Antora can resolve them correctly.
+REQ-119,REQ-119,,,REQ-119 — Cross-module and cross-component xref resolution,requirement,,requirements.adoc,"""When an item in one module has relationships to items in other modules or components, the `traceability:outgoing[]` and `traceability:incoming[]` macros SHALL generate xrefs with the correct Antora prefix (`component:module:` or `module:`) so Antora can resolve them correctly.
 When a relationship target is defined in an Antora partial, the macros SHALL resolve the target to the Antora page that includes that partial and use the explicit item ID as its fragment.
 The target lookup SHALL recognize supported partial include directives with optional attributes and equivalent absolute or relative partial paths.
 The generated xref SHALL preserve component and module qualification.
@@ -1028,8 +1035,7 @@ REQ-296,REQ-296,,,REQ-296 — Excluded components are omitted from the traceabil
 Source: openspec/specs/exclude-components/spec.md
 
 tracer:links[]"""
-REQ-297,REQ-297,,,REQ-297 — Exclusion is hard — references into excluded components stay unresolved,requirement,,requirements.adoc,"""Exclusion SHALL NOT fabricate stub items.
-A relationship macro authored in an included document whose target item lives only in an excluded component SHALL remain an unresolved """"pending target"""" and be reported as such, exactly as if the target had never been defined.
+REQ-297,REQ-297,,,REQ-297 — Exclusion is hard — references into excluded components stay unresolved,requirement,,requirements.adoc,"""Exclusion SHALL NOT fabricate stub items. A relationship macro authored in an included document whose target item lives only in an excluded component SHALL remain an unresolved """"pending target"""" and be reported as such, exactly as if the target had never been defined.
 
 Source: openspec/specs/exclude-components/spec.md
 
@@ -1064,7 +1070,6 @@ Source: openspec/specs/inverse-labels/spec.md
 tracer:links[]"""
 REQ-222,REQ-222,,,REQ-222 — Labels do not affect the graph,requirement,,requirements.adoc,"""`labels` SHALL NOT affect graph structure, merge behavior, or validation.
 
-
 Source: openspec/specs/inverse-labels/spec.md
 
 tracer:links[]"""
@@ -1093,7 +1098,7 @@ REQ-039,REQ-039,,,REQ-039 — Links include source file tooltip,requirement,,req
 Source: openspec/specs/matrix-item-linking/spec.md
 
 tracer:links[]"""
-REQ-040,REQ-040,,,REQ-040 — Matrix links resolve correctly from site output location,requirement,,requirements.adoc,"""The system SHALL generate matrix links that resolve correctly regardless of where the matrix file is served within the Antora site output.
+REQ-040,REQ-040,,,REQ-040 — Matrix links resolve correctly from site output location,requirement,,requirements.adoc,"""The system SHALL generate matrix links that resolve correctly regardless of where the matrix file is served within the Antora site output, resolving each item from the site root via its published URL so same-component and cross-component targets both resolve.
 
 Source: openspec/specs/matrix-item-linking/spec.md
 
@@ -1125,9 +1130,7 @@ REQ-128,REQ-128,,,REQ-128 — Matrix links include module path for module-aware 
 Source: openspec/specs/matrix-item-linking/spec.md
 
 tracer:links[]"""
-REQ-108,REQ-108,,,REQ-108 — Matrix files registered in the content catalog,requirement,,requirements.adoc,"""The system SHALL register generated matrix files (HTML, CSV, JSON) as site attachments before document conversion, so that `attachment$traceability/...` xrefs in pages and navigation resolve correctly.
-Registration SHALL occur per component version and under every module that has AsciiDoc content.
-A committed copy, if present, SHALL have its contents refreshed in place.
+REQ-108,REQ-108,,,REQ-108 — Matrix files registered in the content catalog,requirement,,requirements.adoc,"""The system SHALL register generated matrix files (HTML, CSV, JSON) as site attachments before document conversion, so that `attachment$traceability/...` xrefs in pages and navigation resolve correctly. Registration SHALL occur per component version and under every module that has AsciiDoc content. A committed copy, if present, SHALL have its contents refreshed in place.
 
 Source: openspec/specs/matrix-attachment-sync/spec.md
 
@@ -1137,8 +1140,7 @@ REQ-256,REQ-256,,,REQ-256 — Graph JSON snapshot is registered per component ve
 Source: openspec/specs/graph-json-attachment/spec.md
 
 tracer:links[]"""
-REQ-257,REQ-257,,,REQ-257 — Snapshot uses the canonical graph format,requirement,,requirements.adoc,"""The generated `graph.json` SHALL contain the item and relationship lists in the canonical snapshot format: a top-level `format` field, the component and version, and every item carrying its `id`, `role`, `title`, `content`, `status`, `attributes`, `component`, `module`, `version`, `sourceFile`, and `sourceLine`.
-The snapshot SHALL NOT include per-page `pubUrl` fields.
+REQ-257,REQ-257,,,REQ-257 — Snapshot uses the canonical graph format,requirement,,requirements.adoc,"""The generated `graph.json` SHALL contain the item and relationship lists in the canonical snapshot format: a top-level `format` field, the component and version, and every item carrying its `id`, `role`, `title`, `content`, `status`, `attributes`, `component`, `module`, `version`, `sourceFile`, and `sourceLine`. The snapshot SHALL NOT include per-page `pubUrl` fields.
 
 Source: openspec/specs/graph-json-attachment/spec.md
 
@@ -1198,8 +1200,7 @@ REQ-086,REQ-086,,,REQ-086 — Preset does not define wide multi-column matrices,
 Source: openspec/specs/pairwise-matrices-preset/spec.md
 
 tracer:links[]"""
-REQ-170,REQ-170,,,REQ-170 — Preset extends a parent by top-level `extends`,requirement,,requirements.adoc,"""A preset SHALL declare its parent with a top-level `extends` field (sibling of `name`, `version`, `description`).
-When a preset declares `extends`, the resolved preset SHALL include the parent's `traceability` deep-merged under the child's own `traceability`.
+REQ-170,REQ-170,,,REQ-170 — Preset extends a parent by top-level `extends`,requirement,,requirements.adoc,"""A preset SHALL declare its parent with a top-level `extends` field (sibling of `name`, `version`, `description`). When a preset declares `extends`, the resolved preset SHALL include the parent's `traceability` deep-merged under the child's own `traceability`.
 
 Source: openspec/specs/preset-inheritance/spec.md
 
@@ -1264,15 +1265,12 @@ REQ-265,REQ-265,,,REQ-265 — Role guidance is configurable per role,requirement
 Source: openspec/specs/role-guidance/spec.md
 
 tracer:links[]"""
-REQ-266,REQ-266,,,REQ-266 — Default guidance ships with presets,requirement,,requirements.adoc,"""The extension SHALL ship default guidance AsciiDoc pages with the built-in presets, so a project that extends a preset receives guidance without authoring its own.
-The `requirements-engineering-max` preset ships business-goal authoring guidance: links from downstream items to business goals are optional, and the configured inverse relation `is_motivated_by` appears on a downstream item.
+REQ-266,REQ-266,,,REQ-266 — Default guidance ships with presets,requirement,,requirements.adoc,"""The extension SHALL ship default AsciiDoc authoring guidance for every role declared by every built-in preset. Guidance SHALL describe the role's purpose, provide an applicable item template or explain when a template is not applicable, and give role-specific writing and review criteria. Guidance SHALL use only relationship directions, target roles, lifecycle states, and ID-prefix conventions supported by the preset or project configuration. When role semantics are not established, guidance SHALL ask authors to follow project conventions or clarify them rather than inventing behavior or implying compliance.
 
 Source: openspec/specs/role-guidance/spec.md
 
 tracer:links[]"""
-REQ-267,REQ-267,,,REQ-267 — Guidance resolves through the extends chain,requirement,,requirements.adoc,"""The `roleGuidance` section SHALL merge through the preset `extends` chain per role and per key, with the more-derived configuration overriding the base key by key, the way `roleMetadata` and `relations` merge.
-A key the more-derived configuration does not name SHALL keep the base value.
-An `idPrefix` declared as an empty string SHALL resolve to no `idPrefix`, clearing any inherited value; a `page` SHALL keep the value the more-derived configuration declares, and clearing it is not defined.
+REQ-267,REQ-267,,,REQ-267 — Guidance resolves through the extends chain,requirement,,requirements.adoc,"""The `roleGuidance` section SHALL merge through the preset `extends` chain per role and per key, with the more-derived configuration overriding the base key by key, the way `roleMetadata` and `relations` merge. A key the more-derived configuration does not name SHALL keep the base value. An `idPrefix` declared as an empty string SHALL resolve to no `idPrefix`, clearing any inherited value; a `page` SHALL keep the value the more-derived configuration declares, and clearing it is not defined.
 
 Source: openspec/specs/role-guidance/spec.md
 
@@ -1302,8 +1300,10 @@ Source: openspec/specs/role-metadata/spec.md
 
 tracer:links[]"""
 REQ-460,REQ-460,,,REQ-460 — A role's vocabulary is reportable without guidance,requirement,,requirements.adoc,"""The CLI SHALL provide a `role-metadata <role>` command that resolves the named role's declared vocabulary through the preset `extends` chain and reports it, whether or not the role declares a guidance entry.
-The command SHALL accept `--json`, writing a single JSON object to standard output carrying the role and its declared vocabulary as `metadata`; the prose form SHALL write one `key: value` line per declared key, with a list value joined by `, `.
-A role that declares no vocabulary SHALL be reported as declaring none rather than as an error, and a role the configuration does not declare SHALL fail, naming the roles it declares.
+The command SHALL accept `--json`, and with it SHALL write a single JSON object to standard output carrying the role and its declared vocabulary as `metadata`.
+The prose form SHALL write one `key: value` line per declared key, in the configuration's key order, with a list value joined by `, `.
+A role that declares no vocabulary SHALL be reported as declaring none rather than as an error.
+A role the configuration does not declare SHALL fail, naming the roles the configuration declares.
 
 Source: openspec/specs/role-metadata/spec.md
 
@@ -1313,23 +1313,15 @@ REQ-343,REQ-343,,,REQ-343 — Architecture C4 diagrams use the modern C4 style,r
 Source: openspec/specs/c4-diagram-styling/spec.md
 
 traceability:links[]"""
-REQ-051,REQ-051,,,REQ-051 — Relationship graph via traceability:graph[] macro,requirement,,requirements.adoc,"""The system SHALL provide a `tracer:graph[]` inline macro that renders a relationship diagram for the enclosing item.
-The diagram SHALL show the item and its related items as labeled nodes and edges, colored by role.
-An optional depth parameter SHALL control the number of relationship hops shown.
-
+REQ-051,REQ-051,,,REQ-051 — Relationship graph via traceability:graph[] macro,requirement,,requirements.adoc,"""The system SHALL provide a `traceability:graph[]` inline macro that renders a relationship diagram for the enclosing item. The diagram SHALL show the item and its related items as labeled nodes and edges, colored by role. An optional depth parameter SHALL control the number of relationship hops shown.
 Source: openspec/specs/graph-visualization/spec.md
 
 tracer:links[]"""
-REQ-052,REQ-052,,,REQ-052 — Coverage chart via traceability:graph-coverage[] macro,requirement,,requirements.adoc,"""The system SHALL provide a `tracer:graph-coverage[]` inline macro that renders a coverage chart.
-When used inside an item block, it SHALL show per-relationship-type coverage for that item.
-When used outside an item block, it SHALL show global coverage by role.
-
+REQ-052,REQ-052,,,REQ-052 — Coverage chart via traceability:graph-coverage[] macro,requirement,,requirements.adoc,"""The system SHALL provide a `traceability:graph-coverage[]` inline macro that renders a coverage chart. When used inside an item block, it SHALL show per-relationship-type coverage for that item. When used outside an item block, it SHALL show global coverage by role.
 Source: openspec/specs/graph-visualization/spec.md
 
 tracer:links[]"""
-REQ-053,REQ-053,,,REQ-053 — Graph model supports traversal-bounded subgraph and coverage queries,requirement,,requirements.adoc,"""The graph model SHALL support producing a traversal-bounded relationship subgraph for a given item, traversing both outgoing and incoming directions.
-Bidirectional relationships SHALL be visually distinguishable from one-directional relationships in the rendered output.
-The graph model SHALL also support producing coverage data for a given item, or globally across all items.
+REQ-053,REQ-053,,,REQ-053 — Graph model supports traversal-bounded subgraph and coverage queries,requirement,,requirements.adoc,"""The graph model SHALL support producing a traversal-bounded relationship subgraph for a given item, traversing both outgoing and incoming directions. Bidirectional relationships SHALL be visually distinguishable from one-directional relationships in the rendered output. The graph model SHALL also support producing coverage data for a given item, or globally across all items.
 
 Source: openspec/specs/graph-visualization/spec.md
 
@@ -1339,16 +1331,12 @@ REQ-054,REQ-054,,,REQ-054 — Dashboard page in example site,requirement,,requir
 Source: openspec/specs/graph-visualization/spec.md
 
 tracer:links[]"""
-REQ-063,REQ-063,,,REQ-063 — Configurable Kroki image format,requirement,,requirements.adoc,"""The `krokiImageFormat` extension config option SHALL control the image format (`svg` or `png`) used in rendered relationship diagram images.
-When not set, the format SHALL default to `svg`.
-The configured `krokiServerUrl` (or its default `https://kroki.io`) SHALL be used as the base URL for diagram rendering requests.
+REQ-063,REQ-063,,,REQ-063 — Configurable Kroki image format,requirement,,requirements.adoc,"""The `krokiImageFormat` extension config option SHALL control the image format (`svg` or `png`) used in rendered relationship diagram images. When not set, the format SHALL default to `svg`. The configured `krokiServerUrl` (or its default `https://kroki.io`) SHALL be used as the base URL for diagram rendering requests.
 
 Source: openspec/specs/graph-visualization/spec.md
 
 tracer:links[]"""
-REQ-159,REQ-159,,,REQ-159 — Configuration graph via traceability:config-graph[] macro,requirement,,requirements.adoc,"""The system SHALL provide a `tracer:config-graph[]` macro that renders the effective traceability configuration as a Kroki GraphViz diagram.
-The diagram SHALL show each configured role as a node colored by role and each declared relation as a labeled edge, using declared directions only.
-
+REQ-159,REQ-159,,,REQ-159 — Configuration graph via traceability:config-graph[] macro,requirement,,requirements.adoc,"""The system SHALL provide a `traceability:config-graph[]` macro that renders the effective traceability configuration as a Kroki GraphViz diagram. The diagram SHALL show each configured role as a node colored by role and each declared relation as a labeled edge, using declared directions only.
 Source: openspec/specs/graph-visualization/spec.md
 
 tracer:links[]"""
@@ -1357,14 +1345,12 @@ REQ-160,REQ-160,,,REQ-160 — Config graph generator renders configuration as DO
 Source: openspec/specs/graph-visualization/spec.md
 
 tracer:links[]"""
-REQ-142,REQ-142,,,REQ-142 — Configurable Kroki server URL via extension config,requirement,,requirements.adoc,"""The `krokiServerUrl` extension config option SHALL set the base URL used by `tracer:graph[]` and `tracer:graph-coverage[]` macros when generating Kroki image URLs.
-When set, the system SHALL use this URL instead of the default `https://kroki.io`.
+REQ-142,REQ-142,,,REQ-142 — Configurable Kroki server URL via extension config,requirement,,requirements.adoc,"""The `krokiServerUrl` extension config option SHALL set the base URL used by `traceability:graph[]` and `traceability:graph-coverage[]` macros when generating Kroki image URLs. When set, the system SHALL use this URL instead of the default `https://kroki.io`.
 
 Source: openspec/specs/kroki-server-url-config/spec.md
 
 tracer:links[]"""
-REQ-143,REQ-143,,,REQ-143 — Kroki server URL via environment variable,requirement,,requirements.adoc,"""The `KROKI_SERVER_URL` environment variable SHALL override the `krokiServerUrl` extension config option.
-When set, the system SHALL use its value as the Kroki server base URL.
+REQ-143,REQ-143,,,REQ-143 — Kroki server URL via environment variable,requirement,,requirements.adoc,"""The `KROKI_SERVER_URL` environment variable SHALL override the `krokiServerUrl` extension config option. When set, the system SHALL use its value as the Kroki server base URL.
 
 Source: openspec/specs/kroki-server-url-config/spec.md
 
@@ -1389,7 +1375,7 @@ REQ-273,REQ-273,,,REQ-273 — --local forces a local scan,requirement,,requireme
 Source: openspec/specs/next-id/spec.md
 
 tracer:links[]"""
-REQ-274,REQ-274,,,REQ-274 — idAllocation config is validated,requirement,,requirements.adoc,"""An `idAllocation.endpoint` that is not a non-empty HTTP(S) URL SHALL cause configuration loading to fail.
+REQ-274,REQ-274,,,REQ-274 — idAllocation config is validated,requirement,,requirements.adoc,"""An `idAllocation.endpoint` that is not a non-empty HTTP(S) URL SHALL cause configuration loading to fail. Environment variables referenced by the endpoint SHALL be resolved during configuration loading. An unset variable referenced by the optional token SHALL not prevent configuration loading; remote `next-id` SHALL report the missing variable and fail before making an allocator request.
 
 Source: openspec/specs/next-id/spec.md
 
@@ -1490,6 +1476,7 @@ Source: openspec/specs/stats-playbook-input/spec.md
 
 tracer:links[]"""
 REQ-403,REQ-403,,,REQ-403 — validate accepts a playbook,requirement,,requirements.adoc,"""The `validate` command SHALL accept an Antora playbook path as an alternative to `-i/--input`, and SHALL validate the graph built from every component and repository the playbook aggregates.
+The command SHALL report the parser warnings and errors produced by the harvested files, exactly as the local-input form does, so the two forms agree on whether the same source is valid.
 
 Source: openspec/specs/cli-playbook-input/spec.md
 
@@ -1555,14 +1542,15 @@ REQ-425,REQ-425,,,REQ-425 — file-writing commands spell the output flag the sa
 Source: openspec/specs/cli-output-flag/spec.md
 
 tracer:links[]"""
-REQ-150,REQ-150,,,REQ-150 — CLI exposes a validate command,requirement,,requirements.adoc,"""The CLI SHALL provide a `validate` command that reads AsciiDoc source files and reports validation errors — invalid relation types, dangling references, duplicate item IDs, circular references, and unmet configured workflow requirements — with diagnostics naming the source and target item IDs with roles, the invalid relation type, and the allowed alternatives.
+REQ-150,REQ-150,,,REQ-150 — CLI exposes a validate command,requirement,,requirements.adoc,"""The CLI SHALL provide a `validate` command that reads AsciiDoc source files (via `-i/--input`) and the traceability configuration (via `--config`) and reports validation errors.
+The command SHALL also report the parser warnings produced while reading those files.
+`validate` SHALL remain the command that fails on a dangling reference, invalid relation, duplicate ID, cycle, or unmet workflow requirement; it SHALL NOT report a legal but suspicious condition — that is `lint`'s job.
 No Antora build SHALL be required.
-The command SHALL exit with a non-zero code when errors are found and code 0 when the input is valid.
 
 Source: openspec/specs/cli-validate/spec.md
 
 tracer:links[]"""
-REQ-399,REQ-399,,,REQ-399 — Workflow validation rules are enforced,requirement,,requirements.adoc,"""The validation SHALL enforce the `validation.<role>.<status>.requiresRoles` rules declared in the configuration, for every consumer of the graph's validation — the CLI command and the Antora build alike. An item whose status matches a rule SHALL have a relationship, in either direction, to an item of each required role. Configuration loading SHALL reject a rule naming an undeclared role, since it could never be satisfied.
+REQ-399,REQ-399,,,REQ-399 — Workflow validation rules are enforced,requirement,,requirements.adoc,"""The validation SHALL enforce the `validation.<role>.<status>.requiresRoles` rules declared in the configuration, for every consumer of the graph's validation — the CLI command and the Antora build alike.
 
 Source: openspec/specs/cli-validate/spec.md
 
@@ -1633,6 +1621,7 @@ Source: openspec/specs/cli-shell-completion/spec.md
 
 traceability:links[]"""
 REQ-348,REQ-348,,,REQ-348 — export neo4j accepts a local directory or a playbook,requirement,,requirements.adoc,"""The `export neo4j` command SHALL accept either `-i <dir>` to process a local directory, or a playbook path to harvest every component and repository in that playbook.
+It SHALL accept `--json`, emitting the export result as one JSON object on standard output; without the flag it SHALL print its human receipt as before.
 
 Source: openspec/specs/neo4j-export/spec.md
 
@@ -1642,7 +1631,7 @@ REQ-347,REQ-347,,,REQ-347 — export neo4j requires an input,requirement,,requir
 Source: openspec/specs/neo4j-export/spec.md
 
 traceability:links[]"""
-REQ-346,REQ-346,,,REQ-346 — playbook export spans repositories,requirement,,requirements.adoc,"""When a playbook is given, the exported graph SHALL include items from every component and repository in that playbook, not just a single component.
+REQ-346,REQ-346,,,REQ-346 — playbook export spans repositories,requirement,,requirements.adoc,"""When a playbook is given, the exported graph SHALL include items from every component and repository in that playbook, rather than a single component.
 
 Source: openspec/specs/neo4j-export/spec.md
 
@@ -1657,7 +1646,8 @@ REQ-344,REQ-344,,,REQ-344 — Process environment takes precedence,requirement,,
 Source: openspec/specs/env-file-loading/spec.md
 
 traceability:links[]"""
-REQ-362,REQ-362,,,REQ-362 — query by-role — extract items of one role,requirement,,requirements.adoc,"""The CLI SHALL provide `query by-role <role>` that returns all current (non-superseded) items of the given role, each with its ID, role, title, content, source file, and source line, ordered by source position within each document. The command SHALL accept an optional document path filter, an optional skeleton-context flag, and SHALL support cross-source `site-graph` snapshots, and SHALL reject combining a snapshot with an explicit local input directory.
+REQ-362,REQ-362,,,REQ-362 — query by-role — extract items of one role,requirement,,requirements.adoc,"""The CLI SHALL provide `query by-role <role>` that returns all current (non-superseded) items of the given role, each with its ID, role, title, content, source file, and source line, ordered by source position within each document.
+The command SHALL accept an optional document path filter, an optional skeleton-context flag, and SHALL support cross-source `site-graph` snapshots, and SHALL reject combining a snapshot with an explicit local input directory.
 
 Source: openspec/specs/cli-query/spec.md
 
@@ -1672,12 +1662,14 @@ REQ-426,REQ-426,,,REQ-426 — The CLI exposes a lint command,requirement,,requir
 Source: openspec/specs/authoring-lint/spec.md
 
 tracer:links[]"""
-REQ-427,REQ-427,,,REQ-427 — Findings use three severities and a configurable threshold,requirement,,requirements.adoc,"""Every finding SHALL carry a severity of `error`, `warning`, or `info`. The command SHALL exit non-zero only when an error is reported, or when warnings exceed `--max-warnings`.
+REQ-427,REQ-427,,,REQ-427 — Findings use three severities and a configurable threshold,requirement,,requirements.adoc,"""Every finding SHALL carry a severity of `error`, `warning`, or `info`.
+The command SHALL exit non-zero only when an error is reported, or when warnings exceed `--max-warnings`.
 
 Source: openspec/specs/authoring-lint/spec.md
 
 tracer:links[]"""
-REQ-428,REQ-428,,,REQ-428 — Graph-level checks,requirement,,requirements.adoc,"""The lint catalogue SHALL include checks that read the graph alone. A check whose result the graph or an existing query already renders SHALL NOT be a lint rule: `lint` reports conditions that have no other surface.
+REQ-428,REQ-428,,,REQ-428 — Graph-level checks,requirement,,requirements.adoc,"""The lint catalogue SHALL include checks that read the graph alone.
+A check whose result the graph or an existing query already renders SHALL NOT be a lint rule: `lint` reports conditions that have no other surface.
 
 Source: openspec/specs/authoring-lint/spec.md
 
@@ -1694,15 +1686,25 @@ Source: openspec/specs/authoring-lint/spec.md
 tracer:links[]"""
 REQ-431,REQ-431,,,REQ-431 — Mechanical findings can be fixed,requirement,,requirements.adoc,"""When `--fix` is supplied, the command SHALL rewrite the two mechanical classes — ID padding and relation-type casing — and SHALL report every other finding unchanged.
 
-Source: openspec/specs/authoring-lint/spec.md
-
-tracer:links[]"""
-REQ-452,REQ-452,,,REQ-452 — An item-defining partial included by several pages is reported,requirement,,requirements.adoc,"""The lint catalogue SHALL report a warning when a partial that declares at least one item is included for real by two or more pages, naming the partial, the items it defines, and the including pages. The condition is legal, so it is a warning, not an error: the item is registered once and links resolve deterministically to the first including page, but the author has no other signal that a second page picked up the same items.
+Reverse-authored relations SHALL NOT be a fixable class. Both a primary type and its declared `reverse` are authorable by design, and either stores the same canonical edge, so rewriting one to the other would overrule a legal authoring choice.
 
 Source: openspec/specs/authoring-lint/spec.md
 
 tracer:links[]"""
-REQ-453,REQ-453,,,"""REQ-453 — Source-level lint rules read the file set, and are skipped without one""",requirement,,requirements.adoc,"""A lint rule that needs source text the graph does not carry SHALL read it from the file set the graph was built from. When no file set is available — a `--snapshot` run has no filesystem — such a rule SHALL be skipped rather than reporting every input as absent.
+REQ-452,REQ-452,,,REQ-452 — An item-defining partial included by several pages is reported,requirement,,requirements.adoc,"""The lint catalogue SHALL report a warning when a partial that declares at least
+one item is included for real by two or more pages, naming the partial, the items
+it defines, and the including pages. The condition is legal, so it is a warning,
+not an error: the item is registered once and links resolve deterministically to
+the first including page, but the author has no other signal that a second page
+picked up the same items.
+
+Source: openspec/specs/authoring-lint/spec.md
+
+tracer:links[]"""
+REQ-453,REQ-453,,,"""REQ-453 — Source-level lint rules read the file set, and are skipped without one""",requirement,,requirements.adoc,"""A lint rule that needs source text the graph does not carry SHALL read it from the
+file set the graph was built from. When no file set is available — a `--snapshot`
+run has no filesystem — such a rule SHALL be skipped rather than reporting every
+input as absent.
 
 Source: openspec/specs/authoring-lint/spec.md
 
@@ -1722,7 +1724,8 @@ REQ-440,REQ-440,,,REQ-440 — The new rules do not replace an existing surface,r
 Source: openspec/specs/lint-unused-declarations/spec.md
 
 tracer:links[]"""
-REQ-432,REQ-432,,,REQ-432 — Parser warnings are surfaced to CLI validation,requirement,,requirements.adoc,"""The `validate` command SHALL report every parser warning produced while reading the validated source, naming the warning's message, file, and line, alongside the graph warnings it already reports. A parser warning SHALL NOT change the command's exit code.
+REQ-432,REQ-432,,,REQ-432 — Parser warnings are surfaced to CLI validation,requirement,,requirements.adoc,"""The `validate` command SHALL report every parser warning produced while reading the validated source, naming the warning's message, file, and line, alongside the graph warnings it already reports.
+A parser warning SHALL NOT change the command's exit code.
 
 Source: openspec/specs/parser-diagnostics-surfacing/spec.md
 
@@ -1737,41 +1740,66 @@ REQ-434,REQ-434,,,REQ-434 — The Antora build logs parser warnings,requirement,
 Source: openspec/specs/parser-diagnostics-surfacing/spec.md
 
 tracer:links[]"""
-REQ-445,REQ-445,,,REQ-445 — Exit code vocabulary,requirement,,requirements.adoc,"""Every CLI command SHALL terminate with one of three exit codes that distinguish success, a completed run that found a problem, and an invocation rejected before it ran.
-The code SHALL be determined by the failure class, not by the individual command: `0` is success, including an empty result; `1` is an expected failure where the command ran and reported a problem (an unknown item ID, failing validation, a lint error, an unreachable configured allocator); `2` is a usage error where the invocation was rejected before the command ran (an unknown option, a missing required option, a value outside a declared choice set, two mutually exclusive graph sources combined).
+REQ-445,REQ-445,,,REQ-445 — Exit code vocabulary,requirement,,requirements.adoc,"""Every CLI command SHALL terminate with one of three exit codes that distinguish
+success, a completed run that found a problem, and an invocation rejected before
+it ran. The code SHALL be determined by the failure class, not by the individual
+command.
+
+- `0` — success, including success with an empty result.
+- `1` — expected failure: the command ran to completion and reported a problem
+  (an unknown item ID, failing validation, a lint error, an unreachable
+  configured allocator, an unreadable but present file).
+- `2` — usage error: the invocation was rejected before the command ran (unknown
+  option, missing required option, a value outside a declared choice set, two
+  mutually exclusive graph sources combined).
 
 Source: openspec/specs/cli-error-contract/spec.md
 
 tracer:links[]"""
-REQ-446,REQ-446,,,REQ-446 — Structured error envelope,requirement,,requirements.adoc,"""Every command that accepts `--json` SHALL, on a non-zero exit, write exactly one JSON object — the error envelope — to standard error and SHALL NOT write it to standard output.
-The envelope SHALL carry a stable `code` identifying the failure class, a human-readable `message`, and a `context` object whose keys are specific to that code; the `code` values SHALL form a fixed vocabulary, so a caller branches on `code` without matching message text.
+REQ-446,REQ-446,,,REQ-446 — Structured error envelope,requirement,,requirements.adoc,"""Every command that accepts `--json` SHALL, on a non-zero exit, write exactly one
+JSON object — the error envelope — to standard error, and SHALL NOT write it to
+standard output. The envelope SHALL carry a stable `code` identifying the failure
+class, a human-readable `message`, and a `context` object whose keys are specific
+to that code. The `code` values SHALL form a fixed vocabulary documented in the
+CLI reference, so a caller can branch on `code` without matching message text.
 
 Source: openspec/specs/cli-error-contract/spec.md
 
 tracer:links[]"""
-REQ-447,REQ-447,,,REQ-447 — Failure does not disturb the success contract,requirement,,requirements.adoc,"""A command's standard output SHALL carry only its success document, and failure output SHALL NOT change it or interleave with it.
-The error envelope goes to standard error, so a caller reading stdout parses success as documented and a caller checking the exit code then reads the envelope from stderr.
+REQ-447,REQ-447,,,REQ-447 — Failure does not disturb the success contract,requirement,,requirements.adoc,"""A command's standard output SHALL carry only its success document, and failure
+output SHALL NOT change it or interleave with it. The envelope goes to standard
+error so that a caller reading stdout parses success as documented, and a caller
+checking the exit code then reads the envelope from stderr.
 
 Source: openspec/specs/cli-error-contract/spec.md
 
 tracer:links[]"""
-REQ-448,REQ-448,,,REQ-448 — --json on validation and inspection commands,requirement,,requirements.adoc,"""The commands that report validation, statistics, and ID allocation — `validate`, `stats`, `seed`, and `next-id` — SHALL accept `--json`, following the same convention as the commands that already support it: on success, standard output is the JSON document alone.
+REQ-448,REQ-448,,,REQ-448 — --json on validation and inspection commands,requirement,,requirements.adoc,"""The commands that report validation, statistics, and ID allocation —
+`validate`, `stats`, `seed`, and `next-id` — SHALL accept `--json`, following the
+same convention as the commands that already support it: on success, standard
+output is the JSON document alone.
 
 Source: openspec/specs/cli-error-contract/spec.md
 
 tracer:links[]"""
-REQ-449,REQ-449,,,REQ-449 — A schema command dumps the command tree,requirement,,requirements.adoc,"""The CLI SHALL provide a `schema` command that writes one JSON document to standard output describing every registered command: its name, description, full command path, nested subcommands, positional arguments, options, and whether it accepts `--json`.
-`--json` SHALL be accepted for symmetry, with output identical to the default.
+REQ-449,REQ-449,,,REQ-449 — A schema command dumps the command tree,requirement,,requirements.adoc,"""The CLI SHALL provide a `schema` command that writes one JSON document to
+standard output describing every registered command: its name, description,
+full command path, nested subcommands, positional arguments, options, and
+whether it accepts `--json`.
 
 Source: openspec/specs/cli-schema/spec.md
 
 tracer:links[]"""
-REQ-450,REQ-450,,,REQ-450 — The dump is derived from the registered command tree,requirement,,requirements.adoc,"""The schema document SHALL be produced by reading the command tree the CLI registers, not a second hand-maintained list, so it cannot drift from the commands that actually exist.
+REQ-450,REQ-450,,,REQ-450 — The dump is derived from the registered command tree,requirement,,requirements.adoc,"""The document SHALL be produced by reading the command tree the CLI registers, not
+a second hand-maintained list, so it cannot drift from the commands that actually
+exist.
 
 Source: openspec/specs/cli-schema/spec.md
 
 tracer:links[]"""
-REQ-451,REQ-451,,,REQ-451 — The document carries the exit-code vocabulary,requirement,,requirements.adoc,"""The schema document SHALL state the exit-code vocabulary once at its root — the codes `0`, `1`, and `2` and what each means — so a consumer reading the dump learns how to interpret a run's exit status along with the commands.
+REQ-451,REQ-451,,,REQ-451 — The document carries the exit-code vocabulary,requirement,,requirements.adoc,"""The schema document SHALL state the exit-code vocabulary once at its root — the
+codes `0`, `1`, and `2` and what each means — so a consumer reading the dump
+learns how to interpret a run's exit status along with the commands.
 
 Source: openspec/specs/cli-schema/spec.md
 
@@ -1786,9 +1814,7 @@ REQ-276,REQ-276,,,REQ-276 — Allocation is atomic and monotonic,requirement,,re
 Source: openspec/specs/id-allocation-server/spec.md
 
 tracer:links[]"""
-REQ-277,REQ-277,,,REQ-277 — Tenancy is derived from the bearer token,requirement,,requirements.adoc,"""Counters SHALL be keyed by tenant, resolved from the `Authorization: Bearer <token>` header against projects persisted in the database.
-The `tokens` configuration SHALL seed the initial project set.
-When no admin token is configured and no projects exist, requests SHALL use a default tenant; otherwise an absent, malformed, or unrecognized token SHALL be rejected with `401`.
+REQ-277,REQ-277,,,REQ-277 — Tenancy is derived from the bearer token,requirement,,requirements.adoc,"""Counters SHALL be keyed by tenant, resolved from the `Authorization: Bearer <token>` header. Projects SHALL be persisted in the database, each mapping a tenant name to a hashed token. The `tokens` configuration SHALL seed the initial project set when no projects exist yet. When no admin token is configured and no projects exist, the service SHALL attribute every request to a default tenant. When projects exist, or when an admin token is configured, a request with an absent, malformed, or unrecognized token SHALL be rejected with `401`, and project changes made through the project-management API SHALL take effect immediately without a restart.
 
 Source: openspec/specs/id-allocation-server/spec.md
 
@@ -1827,28 +1853,27 @@ REQ-437,REQ-437,,,REQ-437 — The static ID token distinguishes reading from fil
 Source: openspec/specs/identifier-shape/spec.md
 
 tracer:links[]"""
-REQ-285,REQ-285,,,REQ-285 — Admin API is gated by an admin token,requirement,,requirements.adoc,"""The admin endpoints SHALL require a bearer token matching the configured `adminToken`.
-When no `adminToken` is configured, the admin endpoints SHALL not exist and requests to them SHALL return `404`.
+REQ-285,REQ-285,,,REQ-285 — Admin API is gated by an admin token,requirement,,requirements.adoc,"""The admin endpoints SHALL require a bearer token matching the configured `adminToken`. When no `adminToken` is configured, the admin endpoints SHALL not exist and requests to them SHALL return `404`.
 
 Source: openspec/specs/id-server-project-management/spec.md
 
 tracer:links[]"""
-REQ-286,REQ-286,,,REQ-286 — List projects,requirement,,requirements.adoc,"""`GET /admin/projects` SHALL return the tenant names of all projects, without token values.
+REQ-286,REQ-286,,,REQ-286 — List projects,requirement,,requirements.adoc,"""`GET /admin/projects` SHALL return the tenant names of all projects.
 
 Source: openspec/specs/id-server-project-management/spec.md
 
 tracer:links[]"""
-REQ-287,REQ-287,,,REQ-287 — Add a project,requirement,,requirements.adoc,"""`POST /admin/projects` with a tenant name and token SHALL create a project whose token immediately resolves to that tenant for `GET /next-id`.
+REQ-287,REQ-287,,,REQ-287 — Add a project,requirement,,requirements.adoc,"""`POST /admin/projects` with a tenant name and token SHALL create a project. The new token SHALL immediately resolve to that tenant for `GET /next-id`.
 
 Source: openspec/specs/id-server-project-management/spec.md
 
 tracer:links[]"""
-REQ-288,REQ-288,,,REQ-288 — Update a project token,requirement,,requirements.adoc,"""`PUT /admin/projects/:tenant` SHALL replace a project's token; the old token SHALL immediately stop resolving.
+REQ-288,REQ-288,,,REQ-288 — Update a project token,requirement,,requirements.adoc,"""`PUT /admin/projects/:tenant` SHALL replace the token for an existing project. The old token SHALL immediately stop resolving.
 
 Source: openspec/specs/id-server-project-management/spec.md
 
 tracer:links[]"""
-REQ-289,REQ-289,,,REQ-289 — Remove a project,requirement,,requirements.adoc,"""`DELETE /admin/projects/:tenant` SHALL remove a project; its token SHALL immediately stop resolving.
+REQ-289,REQ-289,,,REQ-289 — Remove a project,requirement,,requirements.adoc,"""`DELETE /admin/projects/:tenant` SHALL remove a project. Its token SHALL immediately stop resolving.
 
 Source: openspec/specs/id-server-project-management/spec.md
 
@@ -1863,14 +1888,12 @@ REQ-291,REQ-291,,,REQ-291 — CLI manages projects,requirement,,requirements.ado
 Source: openspec/specs/id-server-project-management/spec.md
 
 tracer:links[]"""
-REQ-079,REQ-079,,,REQ-079 — Non-heading elements with IDs are indexed as navigable anchors,requirement,,requirements.adoc,"""The search index SHALL include every non-heading HTML element inside `<article class=""""doc"""">` that has an `id` attribute as a separate searchable chunk.
-Each chunk SHALL use the element's `id` as its `hash`, enabling search result links to navigate directly to the element's anchor.
+REQ-079,REQ-079,,,REQ-079 — Non-heading elements with IDs are indexed as navigable anchors,requirement,,requirements.adoc,"""The search index SHALL include every non-heading HTML element inside `<article class=""""doc"""">` that has an `id` attribute as a separate searchable chunk. Each chunk SHALL use the element's `id` as its `hash`, enabling search result links to navigate directly to the element's anchor.
 
 Source: openspec/specs/lunr-item-anchor-indexing/spec.md
 
 tracer:links[]"""
-REQ-080,REQ-080,,,REQ-080 — Item title is extracted from `.title` child element,requirement,,requirements.adoc,"""When an element has a child element with CSS class `title`, the extension SHALL use the text content of that child as the chunk's `title` field.
-If no `.title` child exists, the element's `id` SHALL be used as the title.
+REQ-080,REQ-080,,,REQ-080 — Item title is extracted from `.title` child element,requirement,,requirements.adoc,"""When an element has a child element with CSS class `title`, the extension SHALL use the text content of that child as the chunk's `title` field. If no `.title` child exists, the element's `id` SHALL be used as the title.
 
 Source: openspec/specs/lunr-item-anchor-indexing/spec.md
 
@@ -2032,8 +2055,8 @@ Under `--dry-run` the command SHALL report the planned move and make no file cha
 Source: openspec/specs/item-lifecycle/spec.md
 
 tracer:links[]"""
-REQ-236,REQ-236,,,REQ-236 — remove deletes an orphaned item,requirement,,requirements.adoc,"""The CLI SHALL provide `remove <ID>` that deletes an orphaned item's block after a normal confirmation prompt.
-Under `--dry-run` the command SHALL report the planned removal, make no file change, and not prompt.
+REQ-236,REQ-236,,,REQ-236 — remove deletes an orphaned item,requirement,,requirements.adoc,"""The CLI SHALL provide `remove <ID>` that deletes an orphaned item's block after a normal confirmation prompt. An item is orphaned when it is superseded and no functional (non-history) relationship involves it at either endpoint.
+Under `--dry-run` the command SHALL report the planned removal and make no file change, and SHALL NOT prompt.
 
 Source: openspec/specs/item-lifecycle/spec.md
 
@@ -2147,7 +2170,10 @@ REQ-260,REQ-260,,,REQ-260 — Full cross-source graph is built without site outp
 Source: openspec/specs/multi-source-diff/spec.md
 
 tracer:links[]"""
-REQ-261,REQ-261,,,"""REQ-261 — Harvested items carry component, module, and version scope""",requirement,,requirements.adoc,"""When items are harvested from a playbook, each item SHALL record the component, module, and version of the content source it came from, so the diff can disambiguate same-ID items.
+REQ-261,REQ-261,,,"""REQ-261 — Harvested items carry component, module, and version scope""",requirement,,requirements.adoc,"""When items are harvested from a playbook, each item SHALL record the component, module, and version
+of the content source it came from, and the content-source root that its relative source path belongs
+to, so that same-ID items are disambiguated across sources and each item resolves to exactly one file
+on disk.
 
 Source: openspec/specs/multi-source-diff/spec.md
 
@@ -2177,22 +2203,30 @@ REQ-377,REQ-377,,,REQ-377 — Cross-source relationships retain scoped endpoints
 Source: openspec/specs/multi-source-diff/spec.md
 
 traceability:links[]"""
-REQ-363,REQ-363,,,REQ-363 — Harvested files record their content-source root,requirement,,requirements.adoc,"""When files are harvested from a playbook, each harvested file SHALL record the root directory of the content source it came from, derived from the source's repository location and the source's start path, so that the file's relative path resolves to exactly one file on disk.
+REQ-363,REQ-363,,,REQ-363 — Harvested files record their content-source root,requirement,,requirements.adoc,"""When files are harvested from a playbook, each harvested file SHALL record the root directory of the
+content source it came from, derived from the source's repository location and the source's start
+path, so that the file's relative path resolves to exactly one file on disk.
 
 Source: openspec/specs/content-source-roots/spec.md
 
 traceability:links[]"""
-REQ-364,REQ-364,,,REQ-364 — Items carry their source root,requirement,,requirements.adoc,"""An item built from a harvested file SHALL carry that file's content-source root alongside its component, module, and version scope, so a consumer holding only the item can resolve its source file.
+REQ-364,REQ-364,,,REQ-364 — Items carry their source root,requirement,,requirements.adoc,"""An item built from a harvested file SHALL carry that file's content-source root alongside its
+component, module, and version scope, so a consumer holding only the item can resolve its source
+file.
 
 Source: openspec/specs/content-source-roots/spec.md
 
 traceability:links[]"""
-REQ-365,REQ-365,,,REQ-365 — Source roots are excluded from serialized snapshots,requirement,,requirements.adoc,"""The canonical graph snapshot SHALL NOT contain content-source roots, so that a snapshot is not tied to a build machine's filesystem layout and two harvests taken on different machines remain comparable.
+REQ-365,REQ-365,,,REQ-365 — Source roots are excluded from serialized snapshots,requirement,,requirements.adoc,"""The canonical graph snapshot SHALL NOT contain content-source roots, so that a snapshot is not tied
+to a build machine's filesystem layout and two harvests taken on different machines remain
+comparable.
 
 Source: openspec/specs/content-source-roots/spec.md
 
 traceability:links[]"""
-REQ-366,REQ-366,,,REQ-366 — Local resolution prefers the recorded root,requirement,,requirements.adoc,"""When a consumer resolves an item's relative source path to a file, it SHALL prefer the item's recorded content-source root, and SHALL fall back to the consumer's own input directory when no root is recorded.
+REQ-366,REQ-366,,,REQ-366 — Local resolution prefers the recorded root,requirement,,requirements.adoc,"""When a consumer resolves an item's relative source path to a file, it SHALL prefer the item's
+recorded content-source root, and SHALL fall back to the consumer's own input directory when no root
+is recorded.
 
 Source: openspec/specs/content-source-roots/spec.md
 
@@ -2246,8 +2280,7 @@ characterized_by:QS-002[]"""
 QA-056,QA-056,,,QA-056 — Configurable without code changes,quality_attribute,,requirements.adoc,"""The extension SHALL allow users to define roles, relations, and matrices entirely in YAML configuration.
 
 characterized_by:QS-003[]"""
-REQ-093,REQ-093,,,REQ-093 — Devbox provides Ruby and Node.js for PDF builds,requirement,,requirements.adoc,"""The devbox.json configuration SHALL include `ruby`, `bundler`, and `nodejs` packages so that `devbox shell` provides a complete PDF build environment.
-The init hook SHALL run `npm install` and `bundle install` automatically.
+REQ-093,REQ-093,,,REQ-093 — Devbox provides Ruby and Node.js for PDF builds,requirement,,requirements.adoc,"""The devbox.json configuration SHALL include `ruby`, `bundler`, and `nodejs` packages so that `devbox shell` provides a complete PDF build environment. The init hook SHALL run `npm install` and `bundle install` automatically.
 
 Source: openspec/specs/pdf-output/spec.md
 
@@ -2257,14 +2290,12 @@ REQ-094,REQ-094,,,REQ-094 — Gemfile locks asciidoctor-pdf version,requirement,
 Source: openspec/specs/pdf-output/spec.md
 
 tracer:links[]"""
-REQ-095,REQ-095,,,REQ-095 — PDF playbook generates PDF from example site,requirement,,requirements.adoc,"""A separate `antora-playbook-pdf.yml` SHALL exist that uses `@antora/pdf-extension` to generate a single PDF from the example site's content.
-The playbook SHALL use the same content sources as the HTML playbook but output to `public/pdf/`.
+REQ-095,REQ-095,,,REQ-095 — PDF playbook generates PDF from example site,requirement,,requirements.adoc,"""A separate `antora-playbook-pdf.yml` SHALL exist that uses `@antora/pdf-extension` to generate PDFs from the example site's content. The playbook SHALL use the same content sources as the HTML playbook but output intermediate HTML to `./build/pdf-output/`, not `./public/pdf/`.
 
 Source: openspec/specs/pdf-output/spec.md
 
 tracer:links[]"""
-REQ-096,REQ-096,,,REQ-096 — PDF extension is a peer dependency,requirement,,requirements.adoc,"""The `@antora/pdf-extension` npm package SHALL be listed as a `peerDependency` (with `optional: true` in `peerDependenciesMeta`) so consumers who want PDF output are signalled to install it explicitly.
-It SHALL also remain in `devDependencies` for local development.
+REQ-096,REQ-096,,,REQ-096 — PDF extension is a peer dependency,requirement,,requirements.adoc,"""The `@antora/pdf-extension` npm package SHALL be listed as a `peerDependency` (with `optional: true` in `peerDependenciesMeta`) so consumers who want PDF output are signalled to install it explicitly. It SHALL also remain in `devDependencies` for local development.
 
 Source: openspec/specs/pdf-output/spec.md
 
@@ -2284,12 +2315,12 @@ REQ-099,REQ-099,,,REQ-099 — Single-PDF output is preserved,requirement,,requir
 Source: openspec/specs/split-pdf-documents/spec.md
 
 tracer:links[]"""
-REQ-131,REQ-131,,,REQ-131 — DOCX wrapper script converts assembled AsciiDoc to DOCX,process_requirement,,requirements.adoc,"""The project SHALL include an `adoc-to-docx` shell script that reads assembled AsciiDoc from stdin, converts it to DocBook using `asciidoctor -b docbook` with Kroki support, then pipes the result through `pandoc -f docbook -t docx` to produce a DOCX file.
+REQ-131,REQ-131,,,REQ-131 — DOCX wrapper script converts assembled AsciiDoc to DOCX,process_requirement,,requirements.adoc,"""The project SHALL include an `adoc-to-docx` shell script (in `examples/`) that reads assembled AsciiDoc from stdin, converts it to DocBook using `asciidoctor -b docbook` with Kroki support, then pipes the result through `pandoc -f docbook -t docx` to produce a DOCX file at the path specified by the `-o` argument.
 
 Source: openspec/specs/docx-output/spec.md
 
 tracer:links[]"""
-REQ-132,REQ-132,,,REQ-132 — DOCX assembler configs mirror PDF assembler configs,process_requirement,,requirements.adoc,"""For each existing PDF assembler configuration, a corresponding DOCX assembler configuration SHALL exist that differs only in the build command, using `./adoc-to-docx` instead of `bundle exec asciidoctor-pdf`.
+REQ-132,REQ-132,,,REQ-132 — DOCX assembler configs mirror PDF assembler configs,process_requirement,,requirements.adoc,"""For each existing PDF assembler configuration (`examples/antora-assembler-pdf*.yml`), a corresponding DOCX assembler configuration SHALL exist (`examples/antora-assembler-docx*.yml`) that differs only in the `build.command` value, using `./examples/adoc-to-docx` instead of `bundle exec asciidoctor-pdf`.
 
 Source: openspec/specs/docx-output/spec.md
 
@@ -2299,7 +2330,7 @@ REQ-133,REQ-133,,,REQ-133 — PDF playbook includes DOCX assembler configuration
 Source: openspec/specs/docx-output/spec.md
 
 tracer:links[]"""
-REQ-134,REQ-134,,,REQ-134 — pandoc is available in the build environment,process_requirement,,requirements.adoc,"""The project SHALL declare `pandoc` as a dependency in `devbox.json` so that `devbox shell` provides the pandoc binary for DOCX generation.
+REQ-134,REQ-134,,,REQ-134 — pandoc is available in the build environment,process_requirement,,requirements.adoc,"""The project SHALL declare `pandoc` as a dependency in `devbox.json` so that `devbox shell` provides the pandoc binary.
 
 Source: openspec/specs/docx-output/spec.md
 
@@ -2309,8 +2340,7 @@ REQ-135,REQ-135,,,REQ-135 — DOCX output format is documented,requirement,,requ
 Source: openspec/specs/docx-output/spec.md
 
 tracer:links[]"""
-REQ-179,REQ-179,,,REQ-179 — PDF playbook references extension by local path in development,requirement,,requirements.adoc,"""The `antora-playbook-pdf.yml` example playbook SHALL reference the PDF extension using a local path (`./lib/src/antora-pdf-extension.cjs`) since it is the project's own development playbook.
-Consumer documentation SHALL show the package subpath pattern (`@antora-tracer/core/antora-pdf`).
+REQ-179,REQ-179,,,REQ-179 — PDF playbook references extension by local path in development,requirement,,requirements.adoc,"""The `antora-playbook-pdf.yml` example playbook SHALL reference the PDF extension using a local path (`./lib/src/antora-pdf-extension.cjs`) since it is the project's own development playbook. Consumer documentation SHALL show the package subpath pattern (`@antora-tracer/core/antora-pdf`).
 
 Source: openspec/specs/pdf-output/spec.md
 
@@ -2325,20 +2355,17 @@ REQ-181,REQ-181,,,REQ-181 — DOCX extension is published and referenceable by p
 Source: openspec/specs/published-extensions/spec.md
 
 tracer:links[]"""
-REQ-182,REQ-182,,,REQ-182 — Assembler packages declared as optional peer dependencies,requirement,,requirements.adoc,"""The `package.json` SHALL declare `@antora/assembler` and `@antora/pdf-extension` as `peerDependencies` with `optional: true` in `peerDependenciesMeta` so npm signals the requirement to consumers who use PDF or DOCX output without requiring them for consumers who do not.
-These packages SHALL also remain in `devDependencies` for local development builds.
+REQ-182,REQ-182,,,REQ-182 — Assembler packages declared as optional peer dependencies,requirement,,requirements.adoc,"""The `package.json` SHALL declare `@antora/assembler` and `@antora/pdf-extension` as `peerDependencies` with `optional: true` in `peerDependenciesMeta` so npm signals the requirement to consumers who use PDF or DOCX output without requiring them for consumers who do not. These packages SHALL also remain in `devDependencies` for local development builds.
 
 Source: openspec/specs/published-extensions/spec.md
 
 tracer:links[]"""
-REQ-183,REQ-183,,,REQ-183 — Assembler configs and adoc-to-docx script are example-site configuration,requirement,,requirements.adoc,"""The assembler config YMLs and `adoc-to-docx` script SHALL reside in `examples/` as reference consumer configuration, not at the project root and not in the npm package.
-The how-to documentation SHALL explain that consumers create their own configs modelled on these examples.
+REQ-183,REQ-183,,,REQ-183 — Assembler configs and adoc-to-docx script are example-site configuration,requirement,,requirements.adoc,"""The assembler config YMLs and `adoc-to-docx` script SHALL reside in `examples/` as reference consumer configuration, not at the project root and not in the npm package. The how-to documentation SHALL explain that consumers create their own configs modelled on these examples.
 
 Source: openspec/specs/published-extensions/spec.md
 
 tracer:links[]"""
-REQ-184,REQ-184,,,REQ-184 — DOCX playbook references extension by local path in development,process_requirement,,requirements.adoc,"""The `antora-playbook-pdf.yml` example playbook SHALL reference the DOCX extension using a local path (`./lib/src/antora-docx-extension.cjs`).
-Consumer documentation SHALL show the package subpath pattern (`@antora-tracer/core/antora-docx`).
+REQ-184,REQ-184,,,REQ-184 — DOCX playbook references extension by local path in development,process_requirement,,requirements.adoc,"""The `antora-playbook-pdf.yml` example playbook SHALL reference the DOCX extension using a local path (`./lib/src/antora-docx-extension.cjs`). Consumer documentation SHALL show the package subpath pattern (`@antora-tracer/core/antora-docx`).
 
 Source: openspec/specs/docx-output/spec.md
 
@@ -2383,8 +2410,7 @@ REQ-158,REQ-158,,,REQ-158 — Rules are packaged with the extension,requirement,
 Source: openspec/specs/documentation-style-rules/spec.md
 
 tracer:links[]"""
-REQ-185,REQ-185,,,REQ-185 — Item blocks use the open-block delimiter,requirement,,requirements.adoc,"""Item block examples in the documentation SHALL use the `--` open-block delimiter as the canonical form.
-The `====` example-block delimiter SHALL be documented as a valid alternative with its rendering difference.
+REQ-185,REQ-185,,,REQ-185 — Item blocks use the open-block delimiter,requirement,,requirements.adoc,"""Item block examples in the documentation SHALL use the `--` open-block delimiter as the canonical form. The `====` example-block delimiter SHALL be documented as a valid alternative with its rendering difference.
 
 Source: openspec/specs/documentation-style-rules/spec.md
 
@@ -2400,15 +2426,14 @@ Source: openspec/specs/doc-tutorial/spec.md
 
 tracer:links[]"""
 REQ-188,REQ-188,,,REQ-188 — How-to guide pages exist for key tasks,requirement,,requirements.adoc,"""The example site SHALL include How-to guide pages covering the following tasks:
-
-* Custom domain model definition
-* New project setup
-* Writing traceable items
-* Neo4j export
-* Using partial files with items
-* Adding traceability visualizations
-* Troubleshooting common issues
-* Contributing to the project (extracted from developer guide)
+- Custom domain model definition
+- New project setup
+- Writing traceable items
+- Neo4j export
+- Using partial files with items
+- Adding traceability visualizations
+- Troubleshooting common issues
+- Contributing to the project (extracted from developer guide)
 
 Source: openspec/specs/doc-howto-guides/spec.md
 
@@ -2424,13 +2449,12 @@ Source: openspec/specs/doc-howto-guides/spec.md
 
 tracer:links[]"""
 REQ-191,REQ-191,,,"""REQ-191 — Reference pages for macro syntax, configuration, CLI, presets, and API""",requirement,,requirements.adoc,"""The example site SHALL include Reference pages exhaustively documenting:
-
-* Item macro syntax and attributes
-* Traceability display macros (outgoing, incoming, links, graph, graph-coverage)
-* Configuration options (all playbook options, traceability.yml schema — including `workflow` states/transitions and `validation` rules)
-* Built-in presets (complete definition of each)
-* CLI commands and flags, including the stdout/stderr contract
-* Public API surface (methods, signatures, data model interfaces)
+- Item macro syntax and attributes
+- Traceability display macros (outgoing, incoming, links, graph, graph-coverage)
+- Configuration options (all playbook options, traceability.yml schema — including `workflow` states/transitions and `validation` rules)
+- Built-in presets (complete definition of each)
+- CLI commands and flags, including the stdout/stderr contract
+- Public API surface (methods, signatures, data model interfaces)
 
 Source: openspec/specs/doc-reference/spec.md
 
@@ -2446,14 +2470,13 @@ Source: openspec/specs/doc-reference/spec.md
 
 tracer:links[]"""
 REQ-194,REQ-194,,,"""REQ-194 — Explanation pages for concepts, architecture, and design rationale""",requirement,,requirements.adoc,"""The example site SHALL include Explanation pages covering:
-
-* The traceability model (roles, relations, matrices as concepts)
-* The processing pipeline (how passes work, the graph lifecycle)
-* The arc42 architecture document
-* Architecture Decision Records (ADRs)
-* Quality attributes
-* Comparison with Sphinx Needs (feature mapping)
-* Antora vs Sphinx publishing pipeline comparison
+- The traceability model (roles, relations, matrices as concepts)
+- The processing pipeline (how passes work, the graph lifecycle)
+- The arc42 architecture document
+- Architecture Decision Records (ADRs)
+- Quality attributes
+- Comparison with Sphinx Needs (feature mapping)
+- Antora vs Sphinx publishing pipeline comparison
 
 Source: openspec/specs/doc-explanation/spec.md
 
@@ -2469,13 +2492,12 @@ Source: openspec/specs/doc-explanation/spec.md
 
 tracer:links[]"""
 REQ-197,REQ-197,,,REQ-197 — Self-Traceability nav section groups demo pages,requirement,,requirements.adoc,"""The example site navigation SHALL include a """"Self-Traceability"""" section containing the pages that demonstrate the extension tracing its own development artifacts:
-
-* Our Traceability Model
-* Requirements
-* Use Cases
-* Test Plan
-* Delivery Process
-* Dashboard
+- Our Traceability Model
+- Requirements
+- Use Cases
+- Test Plan
+- Delivery Process
+- Dashboard
 
 Source: openspec/specs/doc-self-traceability/spec.md
 
@@ -2485,7 +2507,7 @@ REQ-198,REQ-198,,,REQ-198 — Self-Traceability section is visually distinct,req
 Source: openspec/specs/doc-self-traceability/spec.md
 
 tracer:links[]"""
-REQ-199,REQ-199,,,REQ-199 — Self-Traceability section preserves traceable items,requirement,,requirements.adoc,"""The restructuring SHALL keep every traceable `[item]` block in its current AsciiDoc file.
+REQ-199,REQ-199,,,REQ-199 — Self-Traceability section preserves traceable items,requirement,,requirements.adoc,"""The restructuring SHALL keep every traceable `[item]` block in its current AsciiDoc file, except where a change explicitly migrates an item to a different role or location.
 
 Source: openspec/specs/doc-self-traceability/spec.md
 
@@ -2495,8 +2517,7 @@ REQ-218,REQ-218,,,REQ-218 — Design concepts address functional requirements,re
 Source: openspec/specs/doc-self-traceability/spec.md
 
 tracer:links[]"""
-REQ-200,REQ-200,,,REQ-200 — Doc examples validate against the traceability configuration,requirement,,requirements.adoc,"""The system SHALL provide a check that extracts `[item]` blocks from the example site's prose documentation pages and validates them against the example traceability configuration (`examples/traceability.yml`).
-The check SHALL fail on unknown roles, disallowed relations, and item blocks that fail to parse.
+REQ-200,REQ-200,,,REQ-200 — Doc examples validate against the traceability configuration,requirement,,requirements.adoc,"""The system SHALL provide a check that extracts `[item]` blocks from the example site's prose documentation pages and validates them against the example traceability configuration (`examples/traceability.yml`). The check SHALL fail on unknown roles, disallowed relations, and item blocks that fail to parse.
 
 Source: openspec/specs/doc-example-validation/spec.md
 
@@ -2556,7 +2577,8 @@ REQ-247,REQ-247,,,REQ-247 — Maintenance branch follows the tag,requirement,,re
 Source: openspec/specs/release-consistency/spec.md
 
 tracer:links[]"""
-REQ-248,REQ-248,,,REQ-248 — Playbook refs exist in the repository,requirement,,requirements.adoc,"""The script SHALL verify that every branch and tag referenced by a CI playbook content source exists in the repository that source points at, and SHALL NOT test a source's refs against another repository's refs. A ref SHALL count as existing when the source's remote lists it or when this checkout holds it locally, so a ref that is created but not yet pushed remains valid.
+REQ-248,REQ-248,,,REQ-248 — Playbook refs exist in the repository,requirement,,requirements.adoc,"""The script SHALL verify that every branch and tag referenced by a CI playbook content source exists in the repository that source points at, and SHALL NOT test a source's refs against another repository's refs.
+A ref SHALL count as existing when the source's remote lists it or when this checkout holds it locally, so a ref that is created but not yet pushed remains valid.
 
 Source: openspec/specs/release-consistency/spec.md
 
@@ -2576,7 +2598,7 @@ REQ-294,REQ-294,,,REQ-294 — Releases produce a signed SBOM,requirement,,requir
 Source: openspec/specs/publish-provenance/spec.md
 
 tracer:links[]"""
-REQ-295,REQ-295,,,REQ-295 — No long-lived signing keys,requirement,,requirements.adoc,"""Signing SHALL use Sigstore keyless identity, with no long-lived signing key stored in the repository or its secrets.
+REQ-295,REQ-295,,,REQ-295 — No long-lived signing keys,requirement,,requirements.adoc,"""Signing SHALL use Sigstore keyless identity (GitHub Actions OIDC), with no long-lived signing key stored in the repository or its secrets.
 
 Source: openspec/specs/publish-provenance/spec.md
 
@@ -2626,8 +2648,7 @@ REQ-076,REQ-076,,,REQ-076 — Minimal tooling,requirement,,requirements.adoc,"""
 Source: openspec/specs/landing-page/spec.md
 
 tracer:links[]"""
-REQ-077,REQ-077,,,REQ-077 — Landing page uses conemso color palette,requirement,,requirements.adoc,"""The landing page SHALL use a consistent brand color palette for all brand-colored elements.
-Primary brand elements (buttons, links, icons, section backgrounds) SHALL use the primary brand color for interactive elements and a darker variant for headings and dark backgrounds.
+REQ-077,REQ-077,,,REQ-077 — Landing page uses conemso color palette,requirement,,requirements.adoc,"""The landing page SHALL use a consistent brand color palette for all brand-colored elements. Primary brand elements (buttons, links, icons, section backgrounds) SHALL use the primary brand color for interactive elements and a darker variant for headings and dark backgrounds.
 
 Source: openspec/specs/landing-page/spec.md
 
@@ -2642,7 +2663,7 @@ REQ-123,REQ-123,,,REQ-123 — Architecture document includes class-level API dia
 Source: openspec/specs/architecture-diagram-checklist/spec.md
 
 tracer:links[]"""
-REQ-124,REQ-124,,,REQ-124 — Architecture document includes DocumentParser activity diagram,requirement,,requirements.adoc,"""The architecture document SHALL include an activity diagram showing the parser's step-by-step pipeline: verbatim block pre-scanning, item block extraction with quote-aware bracket matching, body delimiter detection, relationship macro scanning with inline-code exclusion, and result assembly.
+REQ-124,REQ-124,,,REQ-124 — Architecture document includes DocumentParser activity diagram,requirement,,requirements.adoc,"""The architecture document SHALL include an activity diagram showing the parser's step-by-step pipeline: verbatim block pre-scanning, item block extraction with quote-aware bracket matching, body delimiter detection, relationship macro scanning with inline-code exclusion, old-macro detection, and result assembly.
 
 Source: openspec/specs/architecture-diagram-checklist/spec.md
 
@@ -2667,7 +2688,7 @@ REQ-105,REQ-105,,,REQ-105 — Use-case role extends self-traceability preset,req
 Source: openspec/specs/use-case-example/spec.md
 
 tracer:links[]"""
-REQ-106,REQ-106,,,REQ-106 — Use-case page renders with traceability links,requirement,,requirements.adoc,"""The `use-cases.adoc` page SHALL render `tracer:outgoing[]` and `tracer:incoming[]` macros for each use-case item, showing its requirement links.
+REQ-106,REQ-106,,,REQ-106 — Use-case page renders with traceability links,requirement,,requirements.adoc,"""The `use-cases.adoc` page SHALL render `traceability:outgoing[]` and `traceability:incoming[]` macros for each use-case item, showing its requirement links.
 
 Source: openspec/specs/use-case-example/spec.md
 
@@ -2677,13 +2698,12 @@ REQ-107,REQ-107,,,REQ-107 — usecase-requirements matrix is generated,requireme
 Source: openspec/specs/use-case-example/spec.md
 
 tracer:links[]"""
-REQ-120,REQ-120,,,REQ-120 — Process requirements are traceable to product requirements,requirement,,requirements.adoc,"""The example site SHALL include a `delivery-process.adoc` document containing process requirements with the `process_requirement` role.
-Each process requirement SHALL trace to the product requirements it validates via a `validates` relation and to the architectural decisions it implements via a `deploys` relation.
+REQ-120,REQ-120,,,REQ-120 — Process requirements are traceable to product requirements,requirement,,requirements.adoc,"""The example site SHALL include a `delivery-process.adoc` document containing process requirements with the `process_requirement` role. Each process requirement SHALL trace to the product requirements it validates via a `validates` relation and to the architectural decisions it implements via a `deploys` relation.
 
 Source: openspec/specs/delivery-process-traceability/spec.md
 
 tracer:links[]"""
-REQ-121,REQ-121,,,REQ-121 — Process requirements document follows site conventions,requirement,,requirements.adoc,"""The `delivery-process.adoc` SHALL use the same `[item]` macro format, `[#PRQ-XXX, item, role=process_requirement]` IDs, and `tracer:links[]` rendering macros as other example documents.
+REQ-121,REQ-121,,,REQ-121 — Process requirements document follows site conventions,requirement,,requirements.adoc,"""The `delivery-process.adoc` SHALL use the same `[item]` macro format, `[#PRQ-XXX, item, role=process_requirement]` IDs, and `traceability:links[]` rendering macros as other example documents.
 
 Source: openspec/specs/delivery-process-traceability/spec.md
 
@@ -2808,7 +2828,8 @@ REQ-385,REQ-385,,,REQ-385 — Extraction carries skeleton context for relocation
 Source: openspec/specs/role-abstraction-review/spec.md
 
 traceability:links[]"""
-REQ-386,REQ-386,,,REQ-386 — Abstraction review applies a three-verdict model,requirement,,requirements.adoc,"""An abstraction review of an extracted role slice SHALL classify findings into exactly three verdicts: *rewrite* (the item sits in the right document and role but its text is at the wrong abstraction level), *move within document* (the item belongs in a different section of the same document), and *investigate elsewhere* (the item's role or home document appears wrong). The review SHALL NOT answer where an *investigate elsewhere* item should go; it flags the item for follow-up.
+REQ-386,REQ-386,,,REQ-386 — Abstraction review applies a three-verdict model,requirement,,requirements.adoc,"""An abstraction review of an extracted role slice SHALL classify findings into exactly three verdicts: *rewrite* (the item sits in the right document and role but its text is at the wrong abstraction level), *move within document* (the item belongs in a different section of the same document), and *investigate elsewhere* (the item's role or home document appears wrong).
+The review SHALL NOT answer where an *investigate elsewhere* item should go; it flags the item for follow-up.
 
 Source: openspec/specs/role-abstraction-review/spec.md
 

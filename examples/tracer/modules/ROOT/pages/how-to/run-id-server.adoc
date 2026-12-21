@@ -203,7 +203,8 @@ idAllocation:
   token: ${ID_ALLOC_TOKEN}
 ----
 
-Run `antora-tracer next-id --prefix REQ` and it requests the next ID from the server instead of scanning local files.
+Run `antora-tracer next-id --prefix REQ -i docs/` from the project root, and it requests the next ID from the server instead of scanning local files.
+The command needs an input to scan, and it reads `traceability.yml` from the working directory, so run it where that file is or pass the playbook instead.
 
 == Verify
 
