@@ -350,7 +350,7 @@ addresses:REQ-262[]
 tracer:links[]
 --
 
-[#ARC-047, item, role=design, title="Role-based authoring guidance", addresses="REQ-265, REQ-266, REQ-267, REQ-268, REQ-269, REQ-270, REQ-461"]
+[#ARC-047, item, role=design, title="Role-based authoring guidance", addresses="REQ-265, REQ-266, REQ-267, REQ-269, REQ-270, REQ-461, REQ-484, REQ-485, REQ-486"]
 --
 Per-role authoring guidance is config data, not hardcoded: the `roleGuidance` config section maps a role to an AsciiDoc `page` and an optional `idPrefix`, merging through the preset `extends` chain per role and per key, so a project overrides only the key it declares and an empty `idPrefix` clears an inherited one.
 The role's vocabulary is declared beside it in `roleMetadata`, a mapping of a role to vocabulary keys each holding a scalar or a list of scalars, merging per role and per key through the same chain.
@@ -758,7 +758,7 @@ Each prefix's `start` and `width` resolve per `(tenant, prefix)` via an opt-in `
 tracer:links[]
 --
 
-[#ARC-049, item, role=design, title="Workflow validation gates in the graph", addresses="REQ-399, REQ-473, REQ-474"]
+[#ARC-049, item, role=design, title="Workflow validation gates in the graph", addresses="REQ-399, REQ-474, REQ-481, REQ-482, REQ-483"]
 --
 *Workflow validation gates*
 

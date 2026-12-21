@@ -2897,6 +2897,48 @@ REQ-459,REQ-459,,,REQ-459 — Embedding complements the include-once convention,
 Source: openspec/specs/item-embed-macro/spec.md
 
 tracer:links[]"""
+REQ-481,REQ-481,,,REQ-481 — requiresRelations states a relation obligation and how it is met,requirement,,requirements.adoc,"""The configuration SHALL accept `requiresRelations` on `validation.<role>.<status>`, a list of entries each naming a `relation`, a `role`, and optionally an `attributes` object. For every item at that status, the rule SHALL be satisfied when at least one relation of that name exists whose other endpoint has the named role and whose attributes match every value the entry lists. Absent `attributes`, the related item's attributes SHALL NOT be matched against.
+
+supersedes:REQ-473[]
+
+Source: openspec/specs/validation-metadata-gates/spec.md
+
+tracer:links[]"""
+REQ-482,REQ-482,,,REQ-482 — An undeclared relation or role in a requiresRelations entry fails configuration loading,requirement,,requirements.adoc,"""A `requiresRelations` entry naming a relation type the configuration does not declare, or a role it does not declare, SHALL fail configuration loading, naming the rule and the offending name.
+
+supersedes:REQ-473[]
+
+Source: openspec/specs/validation-metadata-gates/spec.md
+
+tracer:links[]"""
+REQ-483,REQ-483,,,REQ-483 — An unmet requiresRelations obligation is reported with the item's identity and location,requirement,,requirements.adoc,"""An unmet rule SHALL be reported with the item's identifier, its role and status, and its source location.
+
+supersedes:REQ-473[]
+
+Source: openspec/specs/validation-metadata-gates/spec.md
+
+tracer:links[]"""
+REQ-484,REQ-484,,,REQ-484 — The CLI resolves a role's guidance and reports it,requirement,,requirements.adoc,"""The CLI SHALL provide a `role-guidance <role>` command that resolves the guidance through the `extends` chain and reports the resolved page path and `idPrefix`. Without `--json`, the command SHALL keep printing the prose `page:` and `idPrefix:` lines unchanged.
+
+supersedes:REQ-268[]
+
+Source: openspec/specs/role-guidance/spec.md
+
+tracer:links[]"""
+REQ-485,REQ-485,,,REQ-485 — The role-guidance JSON report carries the resolved fields and omits undeclared ones,requirement,,requirements.adoc,"""The command SHALL accept `--json`, and with it SHALL write a single JSON object to standard output containing the role, the resolved page path, the `idPrefix` when one exists, and the role's declared vocabulary (`roleMetadata.<role>`) when one exists; `--content` SHALL add the page body to that object. The vocabulary field SHALL be omitted when the role declares none, and the `idPrefix` field SHALL keep the same rule.
+
+supersedes:REQ-268[]
+
+Source: openspec/specs/role-guidance/spec.md
+
+tracer:links[]"""
+REQ-486,REQ-486,,,REQ-486 — A role with no roleGuidance entry is reported as having no guidance,requirement,,requirements.adoc,"""A role that declares no `roleGuidance` entry anywhere in the chain SHALL be reported as having no guidance, whatever vocabulary it declares; the vocabulary of such a role SHALL be answered by `role-metadata`.
+
+supersedes:REQ-268[]
+
+Source: openspec/specs/role-guidance/spec.md
+
+tracer:links[]"""
 REQ-087,REQ-087,,,REQ-087 — Items inside verbatim blocks are not parsed,requirement,,requirements/partials/item-definition-and-parsing.adoc,"""The system SHALL NOT register item declarations (`[#ID, item, role=...]`) found inside AsciiDoc verbatim blocks (listing blocks delimited by `----` and literal blocks delimited by `....`) as traceability items.
 
 Source: openspec/specs/parser-verbatim-skip/spec.md
@@ -4099,7 +4141,9 @@ Against the built CLI it also asserts that a role declaring vocabulary but no gu
 verifies:REQ-265[]
 verifies:REQ-266[]
 verifies:REQ-267[]
-verifies:REQ-268[]
+verifies:REQ-484[]
+verifies:REQ-485[]
+verifies:REQ-486[]
 verifies:REQ-460[]
 
 tracer:links[]"""
@@ -4326,7 +4370,7 @@ TST-039,TST-039,,,TST-039 — Role Metadata Command Tests,test,,self-traceabilit
 Tests the `role-metadata <role>` report from the built CLI: the JSON object for a role that declares a scalar and a list, the same vocabulary reported for a role that declares no guidance anywhere in the chain where the guidance command fails, the prose form's one `key: value` line per key with a list comma-joined, the omitted `metadata` field and empty output for a declared role that declares none, the failure naming the declared roles for an undeclared one, and the resolved value for a role the configuration declares directly.
 
 verifies:REQ-460[]
-verifies:REQ-268[]
+verifies:REQ-486[]
 
 tracer:links[]"""
 TST-040,TST-040,,,TST-040 — Role Guidance Merge Tests,test,,self-traceability/test-plan.adoc,"""Test file: `test/config-role-guidance-merge.test.ts`
@@ -4352,7 +4396,9 @@ TST-042,TST-042,,,TST-042 — Workflow Validation Gate Tests,test,,self-traceabi
 
 Tests `requiresRelations` gates: a gate passes when the named relation reaches an item of the role holding the listed value, an unmet gate is reported naming the item, the relation and the value, a gate whose only relation points at another role or whose related item holds a different value is reported, every listed value must match, `requiresRoles` and `requiresRelations` are evaluated independently, a `requiresRoles`-only rule behaves as before, and an undeclared relation or role is rejected at load.
 
-verifies:REQ-473[]
+verifies:REQ-481[]
+verifies:REQ-482[]
+verifies:REQ-483[]
 verifies:REQ-474[]
 
 tracer:links[]"""

@@ -3980,6 +3980,72 @@ Source: openspec/specs/item-embed-macro/spec.md
 tracer:links[]
 --
 
+[#REQ-481, item, role=requirement, title="requiresRelations states a relation obligation and how it is met"]
+--
+The configuration SHALL accept `requiresRelations` on `validation.<role>.<status>`, a list of entries each naming a `relation`, a `role`, and optionally an `attributes` object. For every item at that status, the rule SHALL be satisfied when at least one relation of that name exists whose other endpoint has the named role and whose attributes match every value the entry lists. Absent `attributes`, the related item's attributes SHALL NOT be matched against.
+
+supersedes:REQ-473[]
+
+Source: openspec/specs/validation-metadata-gates/spec.md
+
+tracer:links[]
+--
+
+[#REQ-482, item, role=requirement, title="An undeclared relation or role in a requiresRelations entry fails configuration loading"]
+--
+A `requiresRelations` entry naming a relation type the configuration does not declare, or a role it does not declare, SHALL fail configuration loading, naming the rule and the offending name.
+
+supersedes:REQ-473[]
+
+Source: openspec/specs/validation-metadata-gates/spec.md
+
+tracer:links[]
+--
+
+[#REQ-483, item, role=requirement, title="An unmet requiresRelations obligation is reported with the item's identity and location"]
+--
+An unmet rule SHALL be reported with the item's identifier, its role and status, and its source location.
+
+supersedes:REQ-473[]
+
+Source: openspec/specs/validation-metadata-gates/spec.md
+
+tracer:links[]
+--
+
+[#REQ-484, item, role=requirement, title="The CLI resolves a role's guidance and reports it"]
+--
+The CLI SHALL provide a `role-guidance <role>` command that resolves the guidance through the `extends` chain and reports the resolved page path and `idPrefix`. Without `--json`, the command SHALL keep printing the prose `page:` and `idPrefix:` lines unchanged.
+
+supersedes:REQ-268[]
+
+Source: openspec/specs/role-guidance/spec.md
+
+tracer:links[]
+--
+
+[#REQ-485, item, role=requirement, title="The role-guidance JSON report carries the resolved fields and omits undeclared ones"]
+--
+The command SHALL accept `--json`, and with it SHALL write a single JSON object to standard output containing the role, the resolved page path, the `idPrefix` when one exists, and the role's declared vocabulary (`roleMetadata.<role>`) when one exists; `--content` SHALL add the page body to that object. The vocabulary field SHALL be omitted when the role declares none, and the `idPrefix` field SHALL keep the same rule.
+
+supersedes:REQ-268[]
+
+Source: openspec/specs/role-guidance/spec.md
+
+tracer:links[]
+--
+
+[#REQ-486, item, role=requirement, title="A role with no roleGuidance entry is reported as having no guidance"]
+--
+A role that declares no `roleGuidance` entry anywhere in the chain SHALL be reported as having no guidance, whatever vocabulary it declares; the vocabulary of such a role SHALL be answered by `role-metadata`.
+
+supersedes:REQ-268[]
+
+Source: openspec/specs/role-guidance/spec.md
+
+tracer:links[]
+--
+
 ifdef::assembler-backend-pdf[]
 == Changelog
 [cols="1,2,2,3"]
