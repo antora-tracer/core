@@ -78,21 +78,41 @@ The `roleGuidance` section SHALL merge through the preset `extends` chain per ro
 - **WHEN** a project config declares `roleGuidance.design.page` and nothing else
 - **THEN** every other role's resolved guidance SHALL equal the preset's
 
-### Requirement: CLI resolves and reports guidance
+### Requirement: Guidance renders into the site
+The extension SHALL register the resolved guidance pages into the content catalog at build time so they render in the consuming site.
 
-The CLI SHALL provide a `role-guidance <role>` command that resolves the guidance through the `extends` chain and reports the resolved page path and `idPrefix`.
-The command SHALL accept `--json`, and with it SHALL write a single JSON object to standard output containing the role, the resolved page path, the `idPrefix` when one exists, and the role's declared vocabulary (`roleMetadata.<role>`) when one exists; `--content` SHALL add the page body to that object. The vocabulary field SHALL be omitted when the role declares none, and the `idPrefix` field SHALL keep the same rule. Without `--json`, the command SHALL keep printing the prose `page:` and `idPrefix:` lines unchanged.
-A role that declares no `roleGuidance` entry anywhere in the chain SHALL be reported as having no guidance, whatever vocabulary it declares; the vocabulary of such a role SHALL be answered by `role-metadata`.
+#### Scenario: default guidance page is rendered
+- **WHEN** a project builds with a preset that ships default guidance
+- **THEN** the guidance page SHALL be available in the generated site without the project copying it into its own content sources
+
+#### Scenario: project override page renders instead
+- **WHEN** a project declares its own `roleGuidance` page
+- **THEN** the project's page SHALL be the one rendered for that role
+
+### Requirement: idPrefix is a fallback, not an authority
+The `idPrefix` reported by the CLI SHALL be treated as advisory: it is a fallback for when the existing project content does not establish a convention, and it SHALL NOT override an established prefix.
+
+#### Scenario: reported idPrefix is advisory
+- **WHEN** the CLI reports `idPrefix: REQ` but the project's items already use a different prefix
+- **THEN** a consumer SHALL follow the project's established prefix, not the reported one
+
+### Requirement: The CLI resolves a role's guidance and reports it
+
+The CLI SHALL provide a `role-guidance <role>` command that resolves the guidance through the `extends` chain and reports the resolved page path and `idPrefix`. Without `--json`, the command SHALL keep printing the prose `page:` and `idPrefix:` lines unchanged.
 
 #### Scenario: resolved guidance for a known role
 
 - **WHEN** `antora-tracer role-guidance requirement` runs against a project extending `requirements-engineering`
 - **THEN** the output SHALL include the resolved page path and the `REQ` idPrefix
 
-#### Scenario: role without guidance
+#### Scenario: prose output unchanged without the flag
 
-- **WHEN** `antora-tracer role-guidance` runs for a role that has no `roleGuidance` entry anywhere in the chain
-- **THEN** the command SHALL report that no guidance exists for that role
+- **WHEN** `role-guidance requirement` runs without `--json`
+- **THEN** it SHALL print the same `page:` and `idPrefix:` lines as before this change
+
+### Requirement: The role-guidance JSON report carries the resolved fields and omits undeclared ones
+
+The command SHALL accept `--json`, and with it SHALL write a single JSON object to standard output containing the role, the resolved page path, the `idPrefix` when one exists, and the role's declared vocabulary (`roleMetadata.<role>`) when one exists; `--content` SHALL add the page body to that object. The vocabulary field SHALL be omitted when the role declares none, and the `idPrefix` field SHALL keep the same rule.
 
 #### Scenario: resolved guidance as JSON
 
@@ -123,10 +143,14 @@ A role that declares no `roleGuidance` entry anywhere in the chain SHALL be repo
 - **WHEN** the configuration declares no `roleMetadata` for the role
 - **THEN** the JSON object SHALL omit the `metadata` field rather than emit an empty object or a null
 
-#### Scenario: prose output unchanged without the flag
+### Requirement: A role with no roleGuidance entry is reported as having no guidance
 
-- **WHEN** `role-guidance requirement` runs without `--json`
-- **THEN** it SHALL print the same `page:` and `idPrefix:` lines as before this change
+A role that declares no `roleGuidance` entry anywhere in the chain SHALL be reported as having no guidance, whatever vocabulary it declares; the vocabulary of such a role SHALL be answered by `role-metadata`.
+
+#### Scenario: role without guidance
+
+- **WHEN** `antora-tracer role-guidance` runs for a role that has no `roleGuidance` entry anywhere in the chain
+- **THEN** the command SHALL report that no guidance exists for that role
 
 #### Scenario: vocabulary does not make guidance resolvable
 
@@ -134,21 +158,3 @@ A role that declares no `roleGuidance` entry anywhere in the chain SHALL be repo
 - **AND** `role-guidance <role> --json` runs
 - **THEN** the command SHALL report that no guidance exists for that role
 - **AND** it SHALL NOT report the vocabulary instead
-
-### Requirement: Guidance renders into the site
-The extension SHALL register the resolved guidance pages into the content catalog at build time so they render in the consuming site.
-
-#### Scenario: default guidance page is rendered
-- **WHEN** a project builds with a preset that ships default guidance
-- **THEN** the guidance page SHALL be available in the generated site without the project copying it into its own content sources
-
-#### Scenario: project override page renders instead
-- **WHEN** a project declares its own `roleGuidance` page
-- **THEN** the project's page SHALL be the one rendered for that role
-
-### Requirement: idPrefix is a fallback, not an authority
-The `idPrefix` reported by the CLI SHALL be treated as advisory: it is a fallback for when the existing project content does not establish a convention, and it SHALL NOT override an established prefix.
-
-#### Scenario: reported idPrefix is advisory
-- **WHEN** the CLI reports `idPrefix: REQ` but the project's items already use a different prefix
-- **THEN** a consumer SHALL follow the project's established prefix, not the reported one
