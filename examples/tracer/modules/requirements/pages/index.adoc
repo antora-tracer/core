@@ -3346,7 +3346,7 @@ tracer:links[]
 
 [#REQ-248, item, role=requirement, title="Playbook refs exist in the repository"]
 --
-The script SHALL verify that every branch and tag referenced by the CI playbook content sources exists in the repository.
+The script SHALL verify that every branch and tag referenced by a CI playbook content source exists in the repository that source points at, and SHALL NOT test a source's refs against another repository's refs. A ref SHALL count as existing when the source's remote lists it or when this checkout holds it locally, so a ref that is created but not yet pushed remains valid.
 
 Source: openspec/specs/release-consistency/spec.md
 

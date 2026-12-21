@@ -366,6 +366,7 @@ tracer:links[]
 Test file: `test/release-check.test.ts`
 
 Tests the release-consistency checker's pure validation logic: a consistent release passes, and a missing tag, missing maintenance branch, missing changelog entry, and nonexistent playbook ref are each reported.
+It also covers ref availability: a ref an external source's own repository holds passes, a ref that repository lacks is reported, this checkout's refs are kept for this repository's own source and not lent to another source, and an ssh and an https URL of one repository compare equal.
 
 verifies:REQ-245[]
 verifies:REQ-246[]

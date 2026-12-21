@@ -2556,7 +2556,7 @@ REQ-247,REQ-247,,,REQ-247 — Maintenance branch follows the tag,requirement,,re
 Source: openspec/specs/release-consistency/spec.md
 
 tracer:links[]"""
-REQ-248,REQ-248,,,REQ-248 — Playbook refs exist in the repository,requirement,,requirements.adoc,"""The script SHALL verify that every branch and tag referenced by the CI playbook content sources exists in the repository.
+REQ-248,REQ-248,,,REQ-248 — Playbook refs exist in the repository,requirement,,requirements.adoc,"""The script SHALL verify that every branch and tag referenced by a CI playbook content source exists in the repository that source points at, and SHALL NOT test a source's refs against another repository's refs. A ref SHALL count as existing when the source's remote lists it or when this checkout holds it locally, so a ref that is created but not yet pushed remains valid.
 
 Source: openspec/specs/release-consistency/spec.md
 
@@ -4126,6 +4126,7 @@ tracer:links[]"""
 TST-016,TST-016,,,TST-016 — Release Consistency Tests,test,,self-traceability/test-plan.adoc,"""Test file: `test/release-check.test.ts`
 
 Tests the release-consistency checker's pure validation logic: a consistent release passes, and a missing tag, missing maintenance branch, missing changelog entry, and nonexistent playbook ref are each reported.
+It also covers ref availability: a ref an external source's own repository holds passes, a ref that repository lacks is reported, this checkout's refs are kept for this repository's own source and not lent to another source, and an ssh and an https URL of one repository compare equal.
 
 verifies:REQ-245[]
 verifies:REQ-246[]
