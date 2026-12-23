@@ -1,8 +1,20 @@
 diff --git a/lib/generate-index.js b/lib/generate-index.js
-index c55ed12..dacf1d1 100644
+index c55ed12f55a74ac7826c89e9a9d64bc847dc9e67..990ea9e77e101f4eb950664500ca77f6c47335bb 100644
 --- a/lib/generate-index.js
 +++ b/lib/generate-index.js
-@@ -263,6 +263,36 @@ function extractIndexContent (page, dom, indexByHeading) {
+@@ -3,8 +3,10 @@
+ const lunr = require('lunr')
+ const {
+   parseDocument,
+-  DomUtils: { find, innerText, isTag, removeElement },
++  DomUtils: { find, innerText, removeElement },
+ } = require('htmlparser2')
++// domutils 4.x dropped the isTag re-export that htmlparser2's DomUtils carried.
++const isTag = (node) => node.type === 'tag' || node.type === 'script' || node.type === 'style'
+
+ const HEADING_TAG_NAMES = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6']
+ const PARSE_OPTS = { lowerCaseTags: false, lowerCaseAttributeNames: false }
+@@ -263,6 +265,36 @@ function extractIndexContent (page, dom, indexByHeading) {
 
      processNodes(contextNodes)
      titles.push(...sections)
