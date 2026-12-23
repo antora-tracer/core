@@ -3,6 +3,11 @@ name: Pages
 on:
   push:
     branches: [main]
+  # The components this site aggregates publish no dispatch, so a push to this
+  # repository is not a push to theirs. Off the hour: GitHub delays scheduled
+  # runs at the top of the hour and drops them under load.
+  schedule:
+    - cron: '17 3 * * *'
 
 # Grant GITHUB_TOKEN the permissions required for Pages deployment
 permissions:
