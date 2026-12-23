@@ -42,7 +42,7 @@ A prebuilt image is published to the GitHub Container Registry on every release:
 
 [source,shell]
 ----
-docker pull ghcr.io/rattermeyer/id-server:latest
+docker pull ghcr.io/antora-tracer/id-server:latest
 ----
 
 The repository also ships a Compose file in `id-server/` that builds the image from source, for local development.
@@ -64,7 +64,7 @@ mkdir -p data
 ----
 docker run -d --name id-server --env-file .env -p 8080:8080 \
   -v ./config.yml:/config/config.yml:ro -v ./data:/data \
-  ghcr.io/rattermeyer/id-server:latest
+  ghcr.io/antora-tracer/id-server:latest
 
 # or, build from source:
 docker compose up -d --build
