@@ -46,7 +46,8 @@ docker pull ghcr.io/antora-tracer/id-server:latest
 ----
 
 The repository also ships a Compose file in `id-server/` that builds the image from source, for local development.
-The image serves with `node:22-alpine`, and `config.yml` is mounted read-only at `/config/config.yml`.
+The image serves with `node:24-alpine`, and `config.yml` is mounted read-only at `/config/config.yml`.
+It is built for `linux/amd64` only; on another architecture, add `--platform linux/amd64` to the pull and run commands.
 
 . Create the config, secret, and data files:
 
