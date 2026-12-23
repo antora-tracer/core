@@ -169,7 +169,7 @@ Confirm a release with:
 ----
 npm attestation verify @antora-tracer/core@0.7.0
 cosign verify-blob --certificate-identity \
-  https://github.com/rattermeyer/antora-tracer/.github/workflows/release.yml@refs/tags/v0.7.0 \
+  https://github.com/antora-tracer/core/.github/workflows/release.yml@refs/tags/v0.7.0 \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com \
   --bundle bom-core.json.bundle bom-core.json
 ----
