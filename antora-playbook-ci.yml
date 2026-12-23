@@ -7,13 +7,13 @@ site:
 
 content:
   sources:
-    - url: https://github.com/rattermeyer/antora-tracer.git
+    - url: https://github.com/antora-tracer/core.git
       start_path: examples/tracer
       branches: ['main', 'v0.44.x', 'v0.43.x']
-    - url: https://github.com/rattermeyer/antora-tracer.git
+    - url: https://github.com/antora-tracer/core.git
       start_path: examples/demo
       branches: ['main']
-    - url: https://github.com/rattermeyer/antora-tracer.git
+    - url: https://github.com/antora-tracer/core.git
       start_path: blog
       branches: ['main']
     - url: https://github.com/antora-tracer/tracer-spec.git

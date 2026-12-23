@@ -88,10 +88,10 @@ always:
 # antora-playbook-ci.yml
 content:
   sources:
-    - url: https://github.com/rattermeyer/antora-tracer.git
+    - url: https://github.com/antora-tracer/core.git
       start_path: examples/tracer
       branches: ['main', 'v0.19.x']
-    - url: https://github.com/rattermeyer/antora-tracer.git
+    - url: https://github.com/antora-tracer/core.git
       start_path: blog
       branches: ['main']
 ```
@@ -120,7 +120,7 @@ preview-only; do not edit its refs.
 
 The release workflow builds and tests both packages, then stages each unpublished version with `npm stage publish --provenance --access public` from GitHub Actions. It does not publish versions directly or require an `NPM_TOKEN`.
 The release job uses pnpm 11's native `pnpm sbom` command for CycloneDX 1.7 SBOMs because CycloneDX's npm-ls generator does not reliably model pnpm's virtual-store layout.
-Configure a separate npm Trusted Publisher for each existing package (`@antora-tracer/core` and `@antora-tracer/id-server`): GitHub Actions, owner `rattermeyer`, repository `antora-tracer`, workflow filename `release.yml`, and allow `npm stage publish`.
+Configure a separate npm Trusted Publisher for each existing package (`@antora-tracer/core` and `@antora-tracer/id-server`): GitHub Actions, owner `antora-tracer`, repository `core`, workflow filename `release.yml`, and allow `npm stage publish`.
 After the workflow succeeds, review each staged package on npmjs.com under **Staged Packages** or with `npm stage list <package>`, inspect it, then approve it with `npm stage approve <stage-id>` (requires interactive 2FA). Approve both packages separately.
 `npm stage list` uses regular npm authentication, not trusted-publisher OIDC; use it locally or review **Staged Packages** on npmjs.com, not in CI.
 Staging requires each package and version to be unpublished; an already staged version cannot be staged again. If a previous stage attempt succeeded but the workflow failed later, review and approve that staged version rather than rerunning the same stage.

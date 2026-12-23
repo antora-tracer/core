@@ -117,10 +117,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rattermeyer/antora-tracer.git"
+    "url": "git+https://github.com/antora-tracer/core.git"
   },
   "bugs": {
-    "url": "https://github.com/rattermeyer/antora-tracer/issues"
+    "url": "https://github.com/antora-tracer/core/issues"
   },
   "homepage": "https://antora-tracer.conemso.de"
 }
