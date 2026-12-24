@@ -217,11 +217,9 @@ While <precondition>, when <trigger>, the <system> shall <response>.
 
 ### Step 1: Allocate the ID and run the write flow
 
-Follow the `write-item` skill for the mechanics: allocate the ID with
-`antora-tracer next-id` — a bare `-i <dir>` scan can miss the config that
-defines a remote allocator, so prefer the playbook or `--config` form — then
-read-only review, then explicit confirmation before writing. Apply the rubric
-below to the draft.
+Follow the `write-item` skill for the mechanics — ID allocation, read-only
+review, explicit confirmation before writing. Apply the rubric below to the
+draft.
 
 ### Step 2: Write the Item Block
 

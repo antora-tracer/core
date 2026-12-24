@@ -10,6 +10,10 @@ guidance from the project's traceability config. The config is the single
 source of truth; do not invent roles, relation types, or ID prefixes.
 The task is not about drafting an implementation.
 
+This skill owns the item-write procedure. `requirements-writing`,
+`use-case-engineering`, and the `tspec-write-item` skill follow it rather than
+restating it: the ID step, the review step, and the confirmation gate below.
+
 > **Write nothing without explicit user confirmation.**
 > The steps below gather information and produce a *draft*.
 > Mandatory flow: draft → subagent review → present → confirm → write.

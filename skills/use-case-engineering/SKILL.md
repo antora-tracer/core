@@ -82,9 +82,7 @@ re-attaching the skill, or staying silent is **not** confirmation. Treat it as
 
 ### Step 1: Allocate the ID
 
-Follow the `write-item` skill for ID allocation. Never hand-pick one: a bare
-`-i <dir>` scan can miss the config that defines a remote allocator, so
-allocate with `antora-tracer next-id` using the playbook or `--config` form.
+Follow the `write-item` skill for ID allocation. Never hand-pick one.
 
 ### Step 2: Define the Actor (Persona)
 

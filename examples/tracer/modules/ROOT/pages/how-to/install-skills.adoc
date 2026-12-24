@@ -2,7 +2,7 @@
 :description: Step-by-step guide for installing the antora-tracer agent skills in pi, Claude Code, and OpenAI Codex
 :keywords: skills, ai, agent, claude, codex, pi, install
 
-The `@antora-tracer/core` npm package ships six Agent Skills that teach an AI assistant to write, review, and improve traceable content.
+The `@antora-tracer/core` npm package ships Agent Skills that teach an AI assistant to write, review, and improve traceable content.
 The skills live in the `skills/` directory of the installed package.
 
 == Before you start
@@ -85,7 +85,7 @@ See `antora-tracer skills install --help` and xref:reference/cli.adoc#_skills_in
 == Verify the install
 
 Ask your agent to list its available skills.
-Confirm the six antora-tracer skills appear:
+Confirm the antora-tracer skills appear:
 
 * `requirements-writing`
 * `use-case-engineering`

@@ -19,7 +19,7 @@ It works entirely without the agent skills.
 == Add-on: the agent skills
 
 The add-on is a set of xref:how-to/install-skills.adoc[Agent Skills] that teach an AI assistant to write, review, and improve traceable content.
-The package ships six:
+The package ships:
 
 * `requirements-writing` — create and review functional requirements in EARS style
 * `use-case-engineering` — create and review use case descriptions
