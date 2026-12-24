@@ -261,7 +261,7 @@ importers:
         version: 4.2.6
       '@types/node':
         specifier: ^26.1.1
-        version: 26.6.11
+        version: 26.6.12
       asciidoctor-kroki:
         specifier: ^0.19.0
         version: 0.19.0(@asciidoctor/core@2.2.9)
@@ -320,7 +320,7 @@ importers:
         version: 10.0.10
       '@types/node':
         specifier: ^26.1.1
-        version: 26.6.11
+        version: 26.6.12
       chai:
         specifier: ^6.3.0
         version: 6.3.0
@@ -791,8 +791,8 @@ packages:
   '@types/mustache@4.2.6':
     resolution: {integrity: sha512-t+8/QWTAhOFlrF1IVZqKnMRJi84EgkIK5Kh0p2JV4OLywUvCwJPFxbJAl7XAow7DVIHsF+xW9f1MVzg0L6Szjw==}
 
-  '@types/node@26.6.11':
-    resolution: {integrity: sha512-uUyQ2XLEz+EXh34lmS3GhKrkqn/8FU7KUiKRpk347At2bmnMVWss45yz8b4FG/tUtmV1tV/+TVkITItPROyeeQ==}
+  '@types/node@26.6.12':
+    resolution: {integrity: sha512-h66s0eBOU3ft10iH445vz5xkINr7pxStqYUwrKDsTPlSFX8cpr95NvPL7//EXRZSWHAS5lhQMp+sRWO5a3teXg==}
 
   '@typescript/typescript-aix-ppc64@7.1.2':
     resolution: {integrity: sha512-YsNgZa+GznqU44qLeZgixR7cwSCJO9WHuI0bf7CtPV8Z1knfzy5kIU/I+P5b4BLtNNLyz6OAbDHLzCFN+jJLpg==}
@@ -2488,7 +2488,7 @@ snapshots:
 
   '@types/mustache@4.2.6': {}
 
-  '@types/node@26.6.11':
+  '@types/node@26.6.12':
     dependencies:
       undici-types: 8.9.0
 
