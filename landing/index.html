@@ -104,6 +104,69 @@
 </section>
 
 <!-- ============================================================ -->
+<!-- PRODUCTS / ECOSYSTEM -->
+<!-- ============================================================ -->
+<section id="products" class="py-20 sm:py-24 bg-gray-50" aria-labelledby="products-heading">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-16">
+      <h2 id="products-heading" class="text-3xl sm:text-4xl font-bold text-gray-900 mb-4">One platform, three pieces</h2>
+      <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+        Antora Tracer is an ecosystem: a traceability engine, a spec-driven workflow on top of it, and swappable technique skills for the workflow's stages.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-3 gap-8">
+      <!-- Core -->
+      <div class="feature-card bg-white border border-gray-200 rounded-xl p-8 flex flex-col">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 bg-brand-100 text-brand-700 rounded-lg flex items-center justify-center" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900">Core</h3>
+        </div>
+        <p class="text-xs font-mono text-brand-600 mb-3">@antora-tracer/core</p>
+        <p class="text-sm text-gray-600 flex-1 mb-5">The traceability engine. Define your own roles and relations, annotate AsciiDoc with the <code class="bg-gray-100 px-1.5 py-0.5 rounded text-xs font-mono">[item]</code> macro, and let every build produce matrices, coverage reports, and Neo4j exports.</p>
+        <div class="flex flex-wrap items-center gap-4 text-sm font-semibold">
+          <a href="./docs/tracer/stable/" class="text-brand-600 hover:text-brand-700 transition-colors focus:ring-2 focus:ring-brand-500 focus:outline-none rounded">Documentation</a>
+          <a href="https://www.npmjs.com/package/@antora-tracer/core" class="text-gray-500 hover:text-brand-600 transition-colors focus:ring-2 focus:ring-brand-500 focus:outline-none rounded" target="_blank" rel="noopener">npm</a>
+        </div>
+      </div>
+
+      <!-- TSpec -->
+      <div class="feature-card bg-white border border-gray-200 rounded-xl p-8 flex flex-col">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 bg-brand-100 text-brand-700 rounded-lg flex items-center justify-center" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900">TSpec</h3>
+        </div>
+        <p class="text-xs font-mono text-brand-600 mb-3">@antora-tracer/tspec</p>
+        <p class="text-sm text-gray-600 flex-1 mb-5">A spec-driven development workflow built on Core. A fixed role set — change, requirement, design, decision, architecture, ADR — carries a project from feature ticket to archived change with the graph always in step.</p>
+        <div class="flex flex-wrap items-center gap-4 text-sm font-semibold">
+          <a href="./docs/tracer-spec/stable/" class="text-brand-600 hover:text-brand-700 transition-colors focus:ring-2 focus:ring-brand-500 focus:outline-none rounded">Documentation</a>
+          <a href="https://www.npmjs.com/package/@antora-tracer/tspec" class="text-gray-500 hover:text-brand-600 transition-colors focus:ring-2 focus:ring-brand-500 focus:outline-none rounded" target="_blank" rel="noopener">npm</a>
+        </div>
+      </div>
+
+      <!-- Technique Skills -->
+      <div class="feature-card bg-white border border-gray-200 rounded-xl p-8 flex flex-col">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 bg-brand-100 text-brand-700 rounded-lg flex items-center justify-center" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+          </div>
+          <h3 class="text-xl font-bold text-gray-900">Technique Skills</h3>
+        </div>
+        <p class="text-xs font-mono text-brand-600 mb-3">antora-tracer/technique-skills</p>
+        <p class="text-sm text-gray-600 flex-1 mb-5">Swappable skills that state how one workflow stage does its work — a prose standard, test-driven development. TSpec ships none; a project attaches the ones it wants.</p>
+        <div class="flex flex-wrap items-center gap-4 text-sm font-semibold">
+          <a href="https://github.com/antora-tracer/technique-skills" class="text-brand-600 hover:text-brand-700 transition-colors focus:ring-2 focus:ring-brand-500 focus:outline-none rounded" target="_blank" rel="noopener">GitHub</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
 <!-- HOW IT WORKS -->
 <!-- ============================================================ -->
 <section id="how-it-works" class="py-20 sm:py-24 bg-white" aria-labelledby="how-heading">
