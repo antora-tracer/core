@@ -363,7 +363,25 @@ Self-supersession, duplicate links, and cycles are validation errors.
 
 Current-state matrices omit superseded items.
 A functional link to a superseded item is marked for review unless a successor already carries the same link (same relation type and other endpoint) — that redundant copy is silent, since the successor owns the relationship.
+Relations listed in `historyRelations` are history rather than current state, so their links to a superseded item do not need review.
 See xref:reference/cli.adoc[`supersession check`] for the read-only impact report, including the `--inherited` classification.
+
+=== `historyRelations`
+
+Optional list of relation types that record what a past change did rather than current state.
+Links of these types to a superseded item are not flagged as stale, and a dangling link of one of them is reported as a warning rather than an error.
+`supersedes` and `superseded_by` are always history relations and need no entry.
+Each entry must be a relation type declared in `relations`.
+The list merges additively through `extends`.
+
+[source,yaml]
+----
+historyRelations:
+  - updates
+  - affects
+  - records
+  - references
+----
 
 === `labels`
 

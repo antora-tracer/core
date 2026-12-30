@@ -420,7 +420,11 @@ export class TraceabilityGraph {
    * Whether a relationship type records history rather than current state.
    */
   isHistoryRelation(type: string): boolean {
-    return HISTORY_RELATION_TYPES.has(type);
+    if (HISTORY_RELATION_TYPES.has(type)) return true;
+    const configured = this._configLoader?.getConfig().historyRelations;
+    if (configured?.includes(type.toLowerCase())) return true;
+    const inverse = this._configLoader?.getInverseType(type);
+    return inverse !== undefined && configured?.includes(inverse) === true;
   }
 
   /**
@@ -798,7 +802,7 @@ export class TraceabilityGraph {
       const location = rel.sourceFile
         ? ` at ${rel.sourceFile}${rel.line !== undefined ? `:${rel.line}` : ""}`
         : "";
-      const history = HISTORY_RELATION_TYPES.has(rel.type);
+      const history = this.isHistoryRelation(rel.type);
       if (!source) {
         const message = `Dangling reference${location}: '${rel.fromId}' declares ${rel.type} -> '${rel.targetId}' but source '${rel.fromId}' does not exist.`;
         if (history)
@@ -1020,7 +1024,7 @@ export class TraceabilityGraph {
     // on the superseded item's redundant copy would bury the links that need a
     // decision.
     for (const rel of this._relationships.values()) {
-      if (HISTORY_RELATION_TYPES.has(rel.type)) continue;
+      if (this.isHistoryRelation(rel.type)) continue;
       const superseded = [rel.fromId, rel.targetId].find((id) =>
         this.isSuperseded(id),
       );

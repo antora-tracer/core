@@ -11,7 +11,10 @@ import { ConfigLoader } from "../src/config/TraceabilityConfig.js";
 import { MatrixGenerator } from "../src/MatrixGenerator.js";
 import { TraceabilityGraph } from "../src/TraceabilityGraph.js";
 
-function setup(): { graph: TraceabilityGraph; loader: ConfigLoader } {
+function setup(extraLines: string[] = []): {
+  graph: TraceabilityGraph;
+  loader: ConfigLoader;
+} {
   const dir = mkdtempSync(join(tmpdir(), "supersession-"));
   const cfg = join(dir, "config.yml");
   writeFileSync(
@@ -23,6 +26,9 @@ function setup(): { graph: TraceabilityGraph; loader: ConfigLoader } {
       "    requirement:",
       "      supersedes:",
       "        reverse: superseded_by",
+      "    design:",
+      "      records:",
+      "        reverse: recorded_by",
       "    # test -> requirement, declared with the requirement as source; the",
       "    # authorable reverse name is `verifies`.",
       "    test:",
@@ -38,6 +44,7 @@ function setup(): { graph: TraceabilityGraph; loader: ConfigLoader } {
       "    columns: [design]",
       "    coverageRelations:",
       "      design: [addresses]",
+      ...extraLines,
     ].join("\n"),
   );
   const loader = new ConfigLoader();
@@ -237,6 +244,48 @@ describe("Supersession", () => {
     expect(stale[0].message).to.include("REQ-043");
     // supersedes itself is not flagged as stale
     expect(stale[0].message).to.not.include("supersedes");
+  });
+
+  it("treats a configured history relation as history when judging supersession", () => {
+    const { graph } = setup(["historyRelations: [Recorded_By]"]);
+    add(graph, "REQ-042", "requirement");
+    add(graph, "REQ-043", "requirement");
+    add(graph, "DES-001", "design");
+    graph.addRelationship({
+      id: "r1",
+      fromId: "REQ-043",
+      targetId: "REQ-042",
+      type: "supersedes",
+    });
+    graph.addRelationship({
+      id: "r2",
+      fromId: "REQ-042",
+      targetId: "DES-001",
+      type: "records",
+    });
+
+    expect(graph.isHistoryRelation("records")).to.be.true;
+    const stale = graph
+      .validate()
+      .warnings.filter((w) => w.type === "stale_link");
+    expect(stale).to.have.lengthOf(0);
+  });
+
+  it("reports a dangling configured history relation as a warning", () => {
+    const { graph } = setup(["historyRelations: [records]"]);
+    add(graph, "REQ-042", "requirement");
+    graph.addRelationship({
+      id: "r1",
+      fromId: "REQ-042",
+      targetId: "DES-999",
+      type: "records",
+    });
+
+    const result = graph.validate();
+    expect(result.errors).to.have.lengthOf(0);
+    expect(
+      result.warnings.some((w) => w.type === "dangling_link"),
+    ).to.be.true;
   });
 
   it("warns about a functional link authored with the superseded item as source", () => {

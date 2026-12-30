@@ -175,6 +175,12 @@ export interface TraceabilityConfig {
    */
   relations?: Record<string, Record<string, Record<string, RelationDef>>>;
 
+  /**
+   * Relation types that record what a past change did rather than current state.
+   * Their links to superseded items are not flagged as stale.
+   */
+  historyRelations?: string[];
+
   /** Named policies that hide displayed relationships by type and endpoints. */
   linkDisplayPolicies?: Record<string, LinkDisplayPolicy>;
 
@@ -443,6 +449,15 @@ export class ConfigLoader {
     }
     config.relations = normalizedRelations;
 
+    const rawHistoryRelations = (
+      rawConfig as Record<string, unknown>
+    ).historyRelations;
+    if (Array.isArray(rawHistoryRelations)) {
+      config.historyRelations = rawHistoryRelations.map((type) =>
+        typeof type === "string" ? type.trim().toLowerCase() : type,
+      ) as string[];
+    }
+
     if (
       typeof config.linkDisplayPolicies === "object" &&
       config.linkDisplayPolicies !== null &&
@@ -652,6 +667,30 @@ export class ConfigLoader {
                 `Relation type '${type}' ('${sourceRole}' -> '${targetRole}') must declare a 'reverse'`,
               );
             }
+          }
+        }
+      }
+    }
+
+    if (config.historyRelations !== undefined) {
+      if (!Array.isArray(config.historyRelations)) {
+        errors.push("historyRelations must be a list of relation types");
+      } else {
+        for (const type of config.historyRelations) {
+          if (typeof type !== "string" || type.trim() === "") {
+            errors.push(
+              "historyRelations entries must be non-empty relation type strings",
+            );
+            continue;
+          }
+          if (
+            type !== "supersedes" &&
+            type !== "superseded_by" &&
+            !relationshipTypes.has(type)
+          ) {
+            errors.push(
+              `historyRelations type '${type}' is not declared in relations`,
+            );
           }
         }
       }
@@ -1278,6 +1317,16 @@ export class ConfigLoader {
 
     // idAllocation: override wins; base preserved when override absent
     result.idAllocation = override.idAllocation ?? base.idAllocation;
+
+    // historyRelations merge additively through the extends chain.
+    if (base.historyRelations || override.historyRelations) {
+      result.historyRelations = Array.from(
+        new Set([
+          ...(base.historyRelations || []),
+          ...(override.historyRelations || []),
+        ]),
+      );
+    }
 
     // Merge roleGuidance per role and per key, the way roleMetadata merges: the
     // more derived configuration overrides key by key and keeps the base's other
