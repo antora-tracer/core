@@ -2,7 +2,10 @@
 
 All notable changes to the Antora Requirements Traceability Extension.
 
-## [Unreleased]
+## [0.45.0] — 2026-12-30
+
+### Added
+- `historyRelations` names relation types that record what a past change did rather than current state. Links of those types to a superseded item leave `supersession check --inherited` and the `stale_link` warning, and orphan detection treats them as history. Names resolve to their declared primary spelling and merge through `extends`; referential validation and the graph diff keep their existing history rule.
 
 ### Changed
 - The example site renders with the `antora-tracer-ui` theme — the fork of `antora-ui-conemso` that carries the status-glyph rules — instead of the upstream `antora-ui-conemso` v1.2.4 bundle. Both example playbooks pin its v1.4.0 release; the site gains a Comment Overview page (a site-wide comment list with JSON export/import); and the reference pages, ADR-017, and the landing-page spec now name `antora-tracer-ui` rather than conemso.
