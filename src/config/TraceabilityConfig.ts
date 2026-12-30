@@ -1709,6 +1709,29 @@ export class ConfigLoader {
   }
 
   /**
+   * Configured history relation types, normalized to primary spellings. A
+   * reverse spelling resolves to its primary; the implicit supersession pair is
+   * always history and is not repeated here.
+   */
+  getHistoryRelations(): Set<string> {
+    const configured = this.getConfig().historyRelations ?? [];
+    if (configured.length === 0) return new Set();
+    const reverseToPrimary = new Map<string, string>();
+    for (const targets of Object.values(this.getConfig().relations || {})) {
+      for (const typeMap of Object.values(targets)) {
+        for (const [primary, def] of Object.entries(typeMap)) {
+          if (def.reverse && !reverseToPrimary.has(def.reverse)) {
+            reverseToPrimary.set(def.reverse, primary.toLowerCase());
+          }
+        }
+      }
+    }
+    return new Set(
+      configured.map((type) => reverseToPrimary.get(type) ?? type),
+    );
+  }
+
+  /**
    * Get matrix definitions from configuration
    */
   getMatrices(): MatrixDefinition[] {

@@ -264,14 +264,15 @@ describe("Supersession", () => {
       type: "records",
     });
 
-    expect(graph.isHistoryRelation("records")).to.be.true;
+    expect(graph.isHistoryRelation("records")).to.be.false;
+    expect(graph.isReviewHistoryRelation("records")).to.be.true;
     const stale = graph
       .validate()
       .warnings.filter((w) => w.type === "stale_link");
     expect(stale).to.have.lengthOf(0);
   });
 
-  it("reports a dangling configured history relation as a warning", () => {
+  it("keeps a dangling configured history relation a validation error", () => {
     const { graph } = setup(["historyRelations: [records]"]);
     add(graph, "REQ-042", "requirement");
     graph.addRelationship({
@@ -282,10 +283,10 @@ describe("Supersession", () => {
     });
 
     const result = graph.validate();
-    expect(result.errors).to.have.lengthOf(0);
+    expect(result.errors.some((e) => e.includes("DES-999"))).to.be.true;
     expect(
       result.warnings.some((w) => w.type === "dangling_link"),
-    ).to.be.true;
+    ).to.be.false;
   });
 
   it("warns about a functional link authored with the superseded item as source", () => {

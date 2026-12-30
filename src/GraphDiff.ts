@@ -104,8 +104,6 @@ function diffData(
   prevRels: ItemRelationship[],
   nextItems: Item[],
   nextRels: ItemRelationship[],
-  isHistory: (type: string) => boolean = (type) =>
-    HISTORY_RELATION_TYPES.has(type),
 ): GraphDiff {
   const oldById = new Map(prevItems.map((i) => [identityKey(i), i]));
   const newById = new Map(nextItems.map((i) => [identityKey(i), i]));
@@ -163,9 +161,10 @@ function diffData(
 
   const relationships: RelationshipDelta[] = [];
   for (const rel of nextRels) {
+    const isHistory = HISTORY_RELATION_TYPES.has(rel.type);
     if (
       !oldRels.has(relKey(rel)) &&
-      (surviving.has(rel.fromIdentity ?? rel.fromId) || isHistory(rel.type))
+      (surviving.has(rel.fromIdentity ?? rel.fromId) || isHistory)
     ) {
       relationships.push({ kind: "added", rel });
     }
@@ -195,7 +194,6 @@ export function diffGraphs(
     prev.getAllRelationships(),
     next.getAllItems(),
     next.getAllRelationships(),
-    (type) => next.isHistoryRelation(type),
   );
 }
 
@@ -250,17 +248,7 @@ function itemsAndRelationships(g: GraphLike): {
 export function diffGraphLike(prev: GraphLike, next: GraphLike): GraphDiff {
   const p = itemsAndRelationships(prev);
   const n = itemsAndRelationships(next);
-  const isHistory =
-    "isHistoryRelation" in next
-      ? (type: string) => next.isHistoryRelation(type)
-      : undefined;
-  return diffData(
-    p.items,
-    p.relationships,
-    n.items,
-    n.relationships,
-    isHistory,
-  );
+  return diffData(p.items, p.relationships, n.items, n.relationships);
 }
 
 /**

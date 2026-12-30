@@ -369,9 +369,10 @@ See xref:reference/cli.adoc[`supersession check`] for the read-only impact repor
 === `historyRelations`
 
 Optional list of relation types that record what a past change did rather than current state.
-Links of these types to a superseded item are not flagged as stale, and a dangling link of one of them is reported as a warning rather than an error.
+Links of these types to a superseded item are not flagged as stale, and `supersession check` omits them.
 `supersedes` and `superseded_by` are always history relations and need no entry.
-Each entry must be a relation type declared in `relations`.
+Each entry must resolve to a relation type declared in `relations`; a reverse spelling resolves to its primary.
+Referential validation and the graph diff keep their existing history rule: only the supersession pair is advisory or exempt from the added-edge rule.
 The list merges additively through `extends`.
 
 [source,yaml]

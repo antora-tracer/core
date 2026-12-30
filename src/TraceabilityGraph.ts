@@ -417,14 +417,22 @@ export class TraceabilityGraph {
   // ========================================================================
 
   /**
-   * Whether a relationship type records history rather than current state.
+   * Whether a relationship type is the implicit supersession pair, which
+   * referential validation treats as advisory and graph diff classifies as
+   * history.
    */
   isHistoryRelation(type: string): boolean {
-    if (HISTORY_RELATION_TYPES.has(type)) return true;
-    const configured = this._configLoader?.getConfig().historyRelations;
-    if (configured?.includes(type.toLowerCase())) return true;
-    const inverse = this._configLoader?.getInverseType(type);
-    return inverse !== undefined && configured?.includes(inverse) === true;
+    return HISTORY_RELATION_TYPES.has(type);
+  }
+
+  /**
+   * Whether a relationship type records history for supersession review: the
+   * implicit pair plus the configured `historyRelations`.
+   */
+  isReviewHistoryRelation(type: string): boolean {
+    if (this.isHistoryRelation(type)) return true;
+    const configured = this._configLoader?.getHistoryRelations();
+    return configured?.has(type.toLowerCase()) ?? false;
   }
 
   /**
@@ -464,7 +472,7 @@ export class TraceabilityGraph {
     const identity = itemIdentity(item);
     return Array.from(this._relationships.values()).filter(
       (rel) =>
-        !this.isHistoryRelation(rel.type) &&
+        !this.isReviewHistoryRelation(rel.type) &&
         ((rel.fromIdentity ?? rel.fromId) === identity ||
           (rel.targetIdentity ?? rel.targetId) === identity),
     );
@@ -802,7 +810,7 @@ export class TraceabilityGraph {
       const location = rel.sourceFile
         ? ` at ${rel.sourceFile}${rel.line !== undefined ? `:${rel.line}` : ""}`
         : "";
-      const history = this.isHistoryRelation(rel.type);
+      const history = HISTORY_RELATION_TYPES.has(rel.type);
       if (!source) {
         const message = `Dangling reference${location}: '${rel.fromId}' declares ${rel.type} -> '${rel.targetId}' but source '${rel.fromId}' does not exist.`;
         if (history)
@@ -1024,7 +1032,7 @@ export class TraceabilityGraph {
     // on the superseded item's redundant copy would bury the links that need a
     // decision.
     for (const rel of this._relationships.values()) {
-      if (this.isHistoryRelation(rel.type)) continue;
+      if (this.isReviewHistoryRelation(rel.type)) continue;
       const superseded = [rel.fromId, rel.targetId].find((id) =>
         this.isSuperseded(id),
       );
