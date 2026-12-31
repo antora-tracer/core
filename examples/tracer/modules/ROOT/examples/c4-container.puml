@@ -1,5 +1,5 @@
 @startuml C4_Container
-!NEW_C4_STYLE=1
+!$NEW_C4_STYLE=1
 !include <C4/C4_Container>
 
 LAYOUT_WITH_LEGEND()

@@ -1083,7 +1083,7 @@ tracer:links[]
 
 [#REQ-343, item, role=requirement, title="Architecture C4 diagrams use the modern C4 style"]
 --
-The architecture documentation SHALL render its C4 context, container, and component diagrams with C4-PlantUML's `!NEW_C4_STYLE=1` setting enabled before the bundled C4 macros are loaded.
+The architecture documentation SHALL render its C4 context, container, and component diagrams with C4-PlantUML's `!$NEW_C4_STYLE=1` setting enabled before the bundled C4 macros are loaded.
 
 Source: openspec/specs/c4-diagram-styling/spec.md
 

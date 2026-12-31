@@ -31,7 +31,7 @@ tracer:graph[]
 
 === C4 system context
 
-The three C4 diagrams enable C4-PlantUML's `!NEW_C4_STYLE=1` wireframe style before loading their bundled C4 macros.
+The three C4 diagrams enable C4-PlantUML's `!$NEW_C4_STYLE=1` wireframe style before loading their bundled C4 macros.
 It uses rounded boxes and swaps the meanings of background/font color settings; these diagrams define no custom color tags.
 
 [plantuml]

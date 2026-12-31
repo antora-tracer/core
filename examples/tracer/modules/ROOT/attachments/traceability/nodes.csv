@@ -1308,7 +1308,7 @@ A role the configuration does not declare SHALL fail, naming the roles the confi
 Source: openspec/specs/role-metadata/spec.md
 
 tracer:links[]"""
-REQ-343,REQ-343,,,REQ-343 — Architecture C4 diagrams use the modern C4 style,requirement,,requirements.adoc,"""The architecture documentation SHALL render its C4 context, container, and component diagrams with C4-PlantUML's `!NEW_C4_STYLE=1` setting enabled before the bundled C4 macros are loaded.
+REQ-343,REQ-343,,,REQ-343 — Architecture C4 diagrams use the modern C4 style,requirement,,requirements.adoc,"""The architecture documentation SHALL render its C4 context, container, and component diagrams with C4-PlantUML's `!$NEW_C4_STYLE=1` setting enabled before the bundled C4 macros are loaded.
 
 Source: openspec/specs/c4-diagram-styling/spec.md
 
