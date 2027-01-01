@@ -201,6 +201,24 @@ describe("id-server", () => {
     expect((await nextId(s.base, "REQ")).body).to.deep.equal({ id: "REQ-001" });
   });
 
+  it("hands out disjoint runs under concurrent requests", async () => {
+    const s = await startServer({});
+    const runs = await Promise.all(
+      Array.from({ length: 5 }, () =>
+        fetch(`${s.base}/next-id?prefix=REQ&count=4`).then((r) => r.json()),
+      ),
+    );
+    const ids = runs.flatMap((r) => r.ids);
+    expect(ids).to.have.length(20);
+    expect(new Set(ids).size).to.equal(ids.length);
+    expect(ids.slice().sort()).to.deep.equal(
+      Array.from(
+        { length: 20 },
+        (_, i) => `REQ-${String(i + 1).padStart(3, "0")}`,
+      ),
+    );
+  });
+
   it("hands out distinct IDs under concurrent requests", async () => {
     const s = await startServer({});
     const ids = await Promise.all(
