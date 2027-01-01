@@ -2,6 +2,14 @@
 
 All notable changes to the Antora Requirements Traceability Extension.
 
+## [0.46.0] — 2027-01-01
+
+### Added
+- `next-id --count <N>` requests a run of identifiers from a shared allocator in one call. Every method returns one contiguous block, and the allocator advances the counter by the block's size in a single atomic step, so two runs never overlap; a run larger than the allocator grants fails rather than using part of it. A fresh run names relationship anchors `id#1`, `id#2`, and so on.
+
+### Fixed
+- `next-id --local` prints the identifier it reports when the scan finds one with no trailing digits, rather than `id#undefined`.
+
 ## [0.45.0] — 2026-12-30
 
 ### Added
