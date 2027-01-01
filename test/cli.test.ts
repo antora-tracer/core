@@ -1242,6 +1242,26 @@ Content.
       fs.rmSync(tempDir, { recursive: true, force: true });
     });
 
+    it("requests one run from a configured allocator", async () => {
+      let seenPath = "";
+      await startAllocator((req, res) => {
+        seenPath = req.url || "";
+        res.setHeader("content-type", "application/json");
+        res.end(JSON.stringify({ id: "REQ-006", ids: Array.from({ length: 6 }, (_, i) => `REQ-${String(i + 1).padStart(3, "0")}`) }));
+      });
+      const configPath = writeIdAllocConfig(`http://127.0.0.1:${port}`);
+      const res = await runNextId(["-p", "REQ", "--count", "6", "--config", configPath]);
+      expect(res.status).to.equal(0);
+      expect(res.stdout.trim().split("\n")).to.deep.equal(Array.from({ length: 6 }, (_, i) => `REQ-${String(i + 1).padStart(3, "0")}`));
+      expect(seenPath).to.equal("/next-id?prefix=REQ&count=6");
+    });
+    it("prints no IDs when a run allocation fails", async () => {
+      await startAllocator((_req, res) => { res.statusCode = 500; res.end("boom"); });
+      const configPath = writeIdAllocConfig(`http://127.0.0.1:${port}`);
+      const res = await runNextId(["-p", "REQ", "--count", "6", "--config", configPath]);
+      expect(res.status).to.equal(1);
+      expect(res.stdout.trim()).to.equal("");
+    });
     it("requests the next ID from a configured allocator and emits it", async () => {
       let seenPath = "";
       let seenAuth = "";

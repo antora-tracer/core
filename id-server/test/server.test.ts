@@ -181,6 +181,25 @@ describe("id-server", () => {
       id: "REQ-001",
     });
   });
+  it("allocates a run and continues after it", async () => {
+    const s = await startServer({});
+    const res = await fetch(`${s.base}/next-id?prefix=REQ&count=3`);
+    expect(res.status).to.equal(200);
+    expect(await res.json()).to.deep.equal({
+      id: "REQ-001",
+      ids: ["REQ-001", "REQ-002", "REQ-003"],
+    });
+    expect((await nextId(s.base, "REQ")).body).to.deep.equal({ id: "REQ-004" });
+  });
+  it("rejects invalid counts without advancing the counter", async () => {
+    const s = await startServer({});
+    for (const count of ["0", "abc"]) {
+      const res = await fetch(`${s.base}/next-id?prefix=REQ&count=${count}`);
+      expect(res.status).to.equal(400);
+      expect(await res.json()).to.deep.equal({ error: "count must be a positive integer" });
+    }
+    expect((await nextId(s.base, "REQ")).body).to.deep.equal({ id: "REQ-001" });
+  });
 
   it("hands out distinct IDs under concurrent requests", async () => {
     const s = await startServer({});

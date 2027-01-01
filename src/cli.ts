@@ -191,12 +191,13 @@ async function fetchNextId(
   endpoint: string,
   token: string | undefined,
   prefix: string,
+  count = 1,
   timeoutMs = 10_000,
-): Promise<string> {
+): Promise<string[]> {
   const base = endpoint.endsWith("/") ? endpoint : `${endpoint}/`;
   const url = new URL("next-id", base);
   url.searchParams.set("prefix", prefix);
-
+  if (count > 1) url.searchParams.set("count", String(count));
   const headers: Record<string, string> = {};
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -223,11 +224,15 @@ async function fetchNextId(
   } catch {
     throw new Error("allocator returned invalid response (missing id)");
   }
-  const id = (body as { id?: unknown })?.id;
-  if (typeof id !== "string" || id.trim() === "") {
-    throw new Error("allocator returned invalid response (missing id)");
+  const value = body && typeof body === "object" ? body : undefined;
+  const ids = value && "ids" in value && value.ids !== undefined
+    ? value.ids
+    : value && "id" in value ? [value.id] : undefined;
+  if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string" || id.trim() === "")) {
+    throw new Error("allocator returned invalid response (missing or malformed ids)");
   }
-  return id;
+  if (ids.length !== count) throw new Error(`allocator returned ${ids.length} ids; expected ${count}`);
+  return ids as string[];
 }
 
 function ensureDirectory(dir: string) {
@@ -1181,6 +1186,7 @@ program
   .command("next-id")
   .description("Get the next available sequential ID for a given prefix")
   .requiredOption("-p, --prefix <prefix>", "ID prefix (e.g., REQ, ARC, TST)")
+  .option("-n, --count <n>", "Number of consecutive IDs", "1")
   .argument("[playbook]", "Antora playbook to harvest (all components/repos)")
   .option(
     "-i, --input <path>",
@@ -1189,6 +1195,10 @@ program
   .option("--local", "Force a local scan, ignoring any configured idAllocation")
   .option("--json", "Output the allocated ID as a JSON object")
   .action(async (playbook: string | undefined, options) => {
+    const count = Number(options.count);
+    if (!Number.isSafeInteger(count) || count < 1) {
+      throw new CliError({ cls: "usage", code: "invalid-count", message: "Error: --count must be a positive integer" });
+    }
     if (options.input && playbook) {
       throw new CliError({
         cls: "usage",
@@ -1205,8 +1215,9 @@ program
           idAllocation.endpoint,
           token,
           options.prefix,
+          count,
         );
-        console.log(options.json ? JSON.stringify({ id: nextId }) : nextId);
+        console.log(options.json ? JSON.stringify({ id: nextId[0], ids: nextId }) : nextId.join("\n"));
         return;
       }
       if (options.input) {
@@ -1221,8 +1232,12 @@ program
           message: "Error: Provide -i <dir> or a playbook path",
         });
       }
-      const nextId = extension.getNextId(options.prefix);
-      console.log(options.json ? JSON.stringify({ id: nextId }) : nextId);
+      const scannedId = extension.getNextId(options.prefix);
+      const match = /^(.*?)(\d+)$/.exec(scannedId);
+      if (!match) throw new CliError({ cls: "usage", code: "invalid-id", message: "Error: scanned ID must end in digits to allocate a run" });
+      const first = Number(match[2]);
+      const ids = Array.from({ length: count }, (_, i) => `${match[1]}${String(first + i).padStart(match[2].length, "0")}`);
+      console.log(options.json ? JSON.stringify({ id: ids[0], ids }) : ids.join("\n"));
     } catch (error: any) {
       throw asCliError(error);
     }

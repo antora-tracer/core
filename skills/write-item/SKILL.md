@@ -49,6 +49,9 @@ over any local scan. Use the first form that applies:
 # 1. Playbook form — loads the configPath the tracer extension declares
 antora-tracer next-id --prefix <PREFIX> <playbook>
 
+# 1b. Several items in one pass — one request for the whole run
+antora-tracer next-id --prefix <PREFIX> --count <N> <playbook>
+
 # 2. No usable playbook — name the config, then the scan source
 antora-tracer next-id --prefix <PREFIX> --config <traceability.yml> -i <docs-dir>
 
@@ -62,6 +65,9 @@ it can miss a config that sets `idAllocation` and silently return a local
 
 - **Do not pass `--local`** unless the user explicitly asks. It bypasses the
   shared allocator and re-creates the collision the allocator prevents.
+- **Record several items in one request.** `--count <N>` asks for the whole run in
+  one exchange and prints one ID per line. Size the run to the items you will write,
+  and never increment an ID the allocator returned.
 - **Do not fall back on failure.** `next-id` fails closed — an unreachable
   endpoint, a `401`/`403`, or an unset token exits non-zero. Report it and
   stop; never substitute a local scan or a guessed ID.
@@ -118,5 +124,5 @@ re-attaching the skill, or staying silent is **not** confirmation. Treat it as
 ## Related
 
 - `antora-tracer role-guidance <role>` — resolve a role's guidance
-- `antora-tracer next-id --prefix <PREFIX> [playbook]` — next available ID (prefer the playbook form)
+- `antora-tracer next-id --prefix <PREFIX> [--count <N>] [playbook]` — next available ID, or a run of `N` in one request (prefer the playbook form)
 - `antora-tracer validate -i <docs-dir>` : validate the traceability graph for dangling references

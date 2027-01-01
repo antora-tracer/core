@@ -63,16 +63,23 @@ export function createIdServer(options: IdServerOptions): Server {
           sendJson(res, 400, { error: "prefix is required" });
           return;
         }
+        const countValue = url.searchParams.get("count");
+        const count = countValue === null ? 1 : Number(countValue);
+        if (!Number.isSafeInteger(count) || count < 1) {
+          sendJson(res, 400, { error: "count must be a positive integer" });
+          return;
+        }
         const tenant = options.auth.resolve(req.headers.authorization);
         if (tenant === undefined) {
           sendJson(res, 401, { error: "authentication failed" });
           return;
         }
-        const n = await options.store.nextId(tenant, prefix);
+        const last = await options.store.nextIds(tenant, prefix, count);
         const width = options.prefixes(tenant, prefix);
-        sendJson(res, 200, {
-          id: `${prefix}-${String(n).padStart(width, "0")}`,
-        });
+        const id = (n: number) => `${prefix}-${String(n).padStart(width, "0")}`;
+        sendJson(res, 200, count === 1
+          ? { id: id(last) }
+          : { id: id(last - count + 1), ids: Array.from({ length: count }, (_, i) => id(last - count + 1 + i)) });
         return;
       }
 

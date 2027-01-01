@@ -6,6 +6,8 @@ import { sha256Hex } from "./hash.js";
  * SQLite later without touching the HTTP layer or auth.
  */
 export interface AllocatorStore {
+  /** Atomically advance the counter by `count` and return the LAST id of the run. */
+  nextIds(tenant: string, prefix: string, count: number): Promise<number>;
   /** Atomically increment and return the counter for (tenant, prefix). */
   nextId(tenant: string, prefix: string): Promise<number>;
   close(): void;
@@ -51,18 +53,15 @@ export class SqliteStore implements AllocatorStore, ProjectStore {
   }
 
   async nextId(tenant: string, prefix: string): Promise<number> {
-    // A single atomic statement: insert the configured start on first use,
-    // else increment and return. Correct under concurrency without a
-    // read-then-write.
-    const start = this.startOf(tenant, prefix);
+    return this.nextIds(tenant, prefix, 1);
+  }
+  async nextIds(tenant: string, prefix: string, count: number): Promise<number> {
     const row = this.db
       .prepare(`
-        INSERT INTO counters (tenant, prefix, n)
-        VALUES (?, ?, ?)
-        ON CONFLICT (tenant, prefix) DO UPDATE SET n = n + 1
-        RETURNING n
+        INSERT INTO counters (tenant, prefix, n) VALUES (?, ?, ?)
+        ON CONFLICT (tenant, prefix) DO UPDATE SET n = n + ? RETURNING n
       `)
-      .get(tenant, prefix, start) as { n: number };
+      .get(tenant, prefix, this.startOf(tenant, prefix) + count - 1, count) as { n: number };
     return row.n;
   }
 

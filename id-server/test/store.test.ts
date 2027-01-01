@@ -78,6 +78,21 @@ describe("SqliteStore counters", () => {
       expect(await store.nextId("beta", "REQ")).to.equal(1002);
       // unseeded prefix defaults to 1
       expect(await store.nextId("acme", "ARC")).to.equal(1);
+      const runStore = new SqliteStore(join(dir, "run.sqlite"), () => 40);
+      try {
+        expect(await runStore.nextIds("acme", "REQ", 3)).to.equal(42);
+        expect(await runStore.nextId("acme", "REQ")).to.equal(43);
+      } finally {
+        runStore.close();
+      }
+      const singleStore = new SqliteStore(join(dir, "single.sqlite"), () => 70);
+      try {
+        expect(await singleStore.nextIds("acme", "REQ", 1)).to.equal(
+          await singleStore.nextId("beta", "REQ"),
+        );
+      } finally {
+        singleStore.close();
+      }
     } finally {
       store.close();
       rmSync(dir, { recursive: true, force: true });
