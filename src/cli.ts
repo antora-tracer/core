@@ -1234,9 +1234,12 @@ program
       }
       const scannedId = extension.getNextId(options.prefix);
       const match = /^(.*?)(\d+)$/.exec(scannedId);
-      if (!match) throw new CliError({ cls: "usage", code: "invalid-id", message: "Error: scanned ID must end in digits to allocate a run" });
-      const first = Number(match[2]);
-      const ids = Array.from({ length: count }, (_, i) => `${match[1]}${String(first + i).padStart(match[2].length, "0")}`);
+      if (!match && count > 1) {
+        throw new CliError({ cls: "usage", code: "invalid-id", message: "Error: a run needs an ID that ends in digits" });
+      }
+      const ids = match
+        ? Array.from({ length: count }, (_, i) => `${match[1]}${String(Number(match[2]) + i).padStart(match[2].length, "0")}`)
+        : [scannedId];
       console.log(options.json ? JSON.stringify({ id: ids[0], ids }) : ids.join("\n"));
     } catch (error: any) {
       throw asCliError(error);
