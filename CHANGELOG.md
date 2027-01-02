@@ -2,6 +2,11 @@
 
 All notable changes to the Antora Requirements Traceability Extension.
 
+## [0.46.1] — 2027-01-02
+
+### Fixed
+- `id-padding-drift` no longer warns when a prefix crossed a power of ten: the rule reports a prefix only while the narrowest digit width it uses can hold its largest value, so `REQ-546` beside `REQ-1000` is silent and `REQ-7` beside `REQ-007` still warns.
+
 ## [0.46.0] — 2027-01-01
 
 ### Added
