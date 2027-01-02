@@ -69,6 +69,14 @@ describe("authoring lint catalogue", () => {
 
       expect(rules(lintGraph({ graph }))).to.not.include("id-padding-drift");
     });
+
+    it("stays quiet once a prefix crosses a power of ten", () => {
+      const graph = new TraceabilityGraph();
+      graph.addItem(item("REQ-546", "requirement"));
+      graph.addItem(item("REQ-1000", "requirement"));
+
+      expect(rules(lintGraph({ graph }))).to.not.include("id-padding-drift");
+    });
   });
 
   describe("relation-type-casing", () => {
