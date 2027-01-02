@@ -8,7 +8,8 @@ toc::[]
 By default, the site's lunr search indexes page headings but skips traceable items.
 A traceable item renders as a plain element with an `id` attribute (for example `<div id="REQ-002">`), which lunr does not treat as a navigable anchor.
 
-The `antora-tracer` package ships a patch that makes lunr index item anchors as separate search results.
+`antora-tracer` ships a patch that makes lunr index item anchors as separate search results.
+The patch lives in the `antora-tracer` source repository, not in the published `@antora-tracer/core` package, so copy it into your project and keep it under version control.
 Apply it so items like `REQ-001` are discoverable in search.
 
 == Prerequisites
@@ -23,13 +24,17 @@ The `@antora/lunr-extension` is registered in your Antora playbook.
 ----
 npm i -D patch-package @antora/lunr-extension@1.0.0-alpha.13
 ----
-. Copy the patch that ships with `antora-tracer` into your project:
+. Copy the patch from the `antora-tracer` source repository into your project:
 +
 [source,bash]
 ----
 mkdir -p patches
-cp node_modules/@antora-tracer/core/patches/@antora+lunr-extension+1.0.0-alpha.13.patch patches/
+curl -L -o patches/@antora+lunr-extension+1.0.0-alpha.13.patch \
+  https://raw.githubusercontent.com/antora-tracer/core/main/patches/@antora+lunr-extension+1.0.0-alpha.13.patch
 ----
++
+From a local checkout, copy `patches/@antora+lunr-extension+1.0.0-alpha.13.patch` in the same way.
+The patch is authored against exactly `@antora/lunr-extension@1.0.0-alpha.13`, so keep that version pinned.
 . Register `patch-package` as your `postinstall` script:
 +
 [source,bash]
